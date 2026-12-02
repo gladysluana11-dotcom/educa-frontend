@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, GraduationCap, ClipboardList, Wallet, Receipt, FileBarChart,
-  LogOut, Menu, School, ExternalLink,
+  LogOut, Menu, School, ExternalLink, Users, ShieldCheck, History,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useApi } from './ui.jsx'
@@ -36,6 +36,9 @@ const MENU = [
     { ruta: '/sistema/configuracion/cursos', texto: 'Cursos', icono: School, permiso: 'configuracion.gestionar' },
     { ruta: '/sistema/configuracion/docentes', texto: 'Docentes', icono: School, permiso: 'configuracion.gestionar' },
     { ruta: '/sistema/configuracion/asignaciones', texto: 'Asignaciones', icono: School, permiso: 'configuracion.gestionar' },
+    { ruta: '/sistema/usuarios', texto: 'Usuarios', icono: Users, permiso: 'usuarios.gestionar' },
+    { ruta: '/sistema/roles', texto: 'Roles y permisos', icono: ShieldCheck, permiso: 'usuarios.gestionar' },
+    { ruta: '/sistema/auditoria', texto: 'Auditoría', icono: History, permiso: 'auditoria.ver' },
   ] },
   { titulo: 'Sitio', opciones: [
     { ruta: 'https://', texto: 'Ver página web', icono: ExternalLink, externo: true },

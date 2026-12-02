@@ -19,6 +19,7 @@ import MatriculaDetalle from './pages/MatriculaDetalle.jsx'
 import {
   AniosEscolares, Asignaciones, Cursos, DatosColegio, Docentes, EstructuraAcademica,
 } from './pages/Configuracion.jsx'
+import { Auditoria, RolesPermisos, Usuarios } from './pages/Seguridad.jsx'
 import {
   Admision, Comunicados, ComunicadoDetalle, Contacto, Inicio, Niveles, Nosotros,
 } from './pages/PublicPages.jsx'
@@ -66,6 +67,9 @@ export default function App() {
           <Route path="configuracion/cursos" element={<Cursos />} />
           <Route path="configuracion/docentes" element={<Docentes />} />
           <Route path="configuracion/asignaciones" element={<Asignaciones />} />
+          <Route path="usuarios" element={<Usuarios />} />
+          <Route path="roles" element={<RolesPermisos />} />
+          <Route path="auditoria" element={<Auditoria />} />
           <Route path="pagos" element={<Pagos />} />
           <Route path="pagos/nuevo" element={<RegistrarPago />} />
           <Route path="reportes" element={<Reportes />} />

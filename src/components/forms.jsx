@@ -10,7 +10,7 @@ export function Modal({ titulo, onClose, children }) {
   }, [onClose])
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-navy-900/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={titulo} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label={titulo} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
         <h2 className="mb-4 text-lg font-bold">{titulo}</h2>
         {children}
       </div>
