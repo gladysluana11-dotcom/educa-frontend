@@ -4,12 +4,12 @@ import { LayoutDashboard, GraduationCap, ClipboardList, Wallet, Receipt, FileBar
 import { useAuth } from '../context/AuthContext.jsx'
 
 const MENU = [
-  { a: '/', t: 'Dashboard', i: LayoutDashboard, p: ['dashboard.ver'] },
-  { a: '/estudiantes', t: 'Estudiantes', i: GraduationCap, p: ['alumnos.ver'] },
-  { a: '/matriculas', t: 'Matrículas', i: ClipboardList, p: ['matriculas.ver'] },
-  { a: '/pensiones', t: 'Pensiones', i: Wallet, p: ['pensiones.gestionar', 'deudas.ver'] },
-  { a: '/pagos', t: 'Pagos y comprobantes', i: Receipt, p: ['pagos.ver'] },
-  { a: '/reportes', t: 'Reportes', i: FileBarChart, p: ['reportes.ver'] },
+  { a: '/sistema', t: 'Dashboard', i: LayoutDashboard, p: ['dashboard.ver'] },
+  { a: '/sistema/estudiantes', t: 'Estudiantes', i: GraduationCap, p: ['alumnos.ver'] },
+  { a: '/sistema/matriculas', t: 'Matrículas', i: ClipboardList, p: ['matriculas.ver'] },
+  { a: '/sistema/pensiones', t: 'Pensiones', i: Wallet, p: ['pensiones.gestionar', 'deudas.ver'] },
+  { a: '/sistema/pagos', t: 'Pagos y comprobantes', i: Receipt, p: ['pagos.ver'] },
+  { a: '/sistema/reportes', t: 'Reportes', i: FileBarChart, p: ['reportes.ver'] },
 ]
 
 export default function Layout() {
@@ -29,7 +29,7 @@ export default function Layout() {
 
         <nav className="flex-1 space-y-1 px-3" aria-label="Principal">
           {MENU.filter((m) => puede(...m.p)).map(({ a, t, i: Icono }) => (
-            <NavLink key={a} to={a} end={a === '/'} onClick={() => setAbierto(false)}
+            <NavLink key={a} to={a} end={a === '/sistema'} onClick={() => setAbierto(false)}
               className={({ isActive }) => `flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'bg-activo text-white shadow-lg shadow-blue-900/40' : 'text-blue-100/80 hover:bg-navy-800 hover:text-white'}`}>
               <Icono size={18} /> {t}
             </NavLink>

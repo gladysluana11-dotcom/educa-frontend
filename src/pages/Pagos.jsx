@@ -34,7 +34,7 @@ export default function Pagos() {
     <>
       <ListaPagina key={version} titulo="Pagos y comprobantes" ruta="/pagos"
         acciones={puede('pagos.registrar') && (
-          <Link to="/pagos/nuevo" className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"><Plus size={16} /> Registrar pago</Link>)}
+          <Link to="/sistema/pagos/nuevo" className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"><Plus size={16} /> Registrar pago</Link>)}
         filtros={({ extra, set }) => (
           <>
             <select className={campo} value={extra.estado || ''} onChange={(e) => set({ estado: e.target.value })}>

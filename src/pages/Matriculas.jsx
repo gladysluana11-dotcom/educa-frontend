@@ -12,7 +12,7 @@ export default function Matriculas() {
 
   return (
     <ListaPagina titulo="Matrículas" ruta="/matriculas"
-      acciones={puede('matriculas.gestionar') && <Link to="/matriculas/nueva" className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"><Plus size={16} /> Nueva matrícula</Link>}
+      acciones={puede('matriculas.gestionar') && <Link to="/sistema/matriculas/nueva" className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"><Plus size={16} /> Nueva matrícula</Link>}
       filtros={({ extra, set }) => (
         <select className={campo} value={extra.estado || ''} onChange={(e) => set({ estado: e.target.value })}>
           <option value="">Todos los estados</option>

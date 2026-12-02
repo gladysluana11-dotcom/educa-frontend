@@ -15,7 +15,7 @@ export default function NuevaMatricula() {
 
   const enviar = async (e) => {
     e.preventDefault(); setEnviando(true); setError(null)
-    try { const r = await api.post('/matriculas', { ...f, alumno_id: alumno.id }); alert(r.mensaje); nav('/matriculas') }
+    try { const r = await api.post('/matriculas', { ...f, alumno_id: alumno.id }); alert(r.mensaje); nav('/sistema/matriculas') }
     catch (err) { setError(err); setEnviando(false) }
   }
 
@@ -51,7 +51,7 @@ export default function NuevaMatricula() {
           <ErrorMsg error={error} />
           <div className="flex gap-3">
             <BtnPrimario disabled={!alumno || enviando}>{enviando ? 'Guardando…' : 'Registrar matrícula'}</BtnPrimario>
-            <BtnSec onClick={() => nav('/matriculas')}>Cancelar</BtnSec>
+            <BtnSec onClick={() => nav('/sistema/matriculas')}>Cancelar</BtnSec>
           </div>
         </form>
       </Card>

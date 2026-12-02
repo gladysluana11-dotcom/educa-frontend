@@ -37,7 +37,7 @@ export default function EstadoCuenta() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-xl font-bold">Estado de cuenta</h1><p className="text-sm text-muted">{data.alumno.nombre} · DNI {data.alumno.dni}</p></div>
-        {puede('pagos.registrar') && <Link to={`/pagos/nuevo?alumno=${id}`} className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">Registrar pago</Link>}
+        {puede('pagos.registrar') && <Link to={`/sistema/pagos/nuevo?alumno=${id}`} className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">Registrar pago</Link>}
       </div>
 
       {data.matriculas.map((m) => (

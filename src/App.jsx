@@ -1,6 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { useAuth } from './context/AuthContext.jsx'
 import Layout from './components/Layout.jsx'
+import PublicLayout from './components/PublicLayout.jsx'
 import { Cargando } from './components/ui.jsx'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
@@ -12,26 +13,49 @@ import Reportes from './pages/Reportes.jsx'
 import NuevaMatricula from './pages/NuevaMatricula.jsx'
 import RegistrarPago from './pages/RegistrarPago.jsx'
 import EstadoCuenta from './pages/EstadoCuenta.jsx'
+import {
+  Admision, Comunicados, ComunicadoDetalle, Contacto, Inicio, Niveles, Nosotros,
+} from './pages/PublicPages.jsx'
 
-export default function App() {
+function RequireAuth() {
   const { user, cargando } = useAuth()
   if (cargando) return <Cargando />
-  if (!user) return <Routes><Route path="*" element={<Login />} /></Routes>
+  return user ? <Outlet /> : <Navigate to="/login" replace />
+}
 
+function LoginRoute() {
+  const { user, cargando } = useAuth()
+  if (cargando) return <Cargando />
+  return user ? <Navigate to="/sistema" replace /> : <Login />
+}
+
+export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Dashboard />} />
-        <Route path="estudiantes" element={<Estudiantes />} />
-        <Route path="estudiantes/:id/cuenta" element={<EstadoCuenta />} />
-        <Route path="matriculas" element={<Matriculas />} />
-        <Route path="matriculas/nueva" element={<NuevaMatricula />} />
-        <Route path="pensiones" element={<Pensiones />} />
-        <Route path="pagos" element={<Pagos />} />
-        <Route path="pagos/nuevo" element={<RegistrarPago />} />
-        <Route path="reportes" element={<Reportes />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+      <Route element={<PublicLayout />}>
+        <Route index element={<Inicio />} />
+        <Route path="nosotros" element={<Nosotros />} />
+        <Route path="niveles" element={<Niveles />} />
+        <Route path="comunicados" element={<Comunicados />} />
+        <Route path="comunicados/:id" element={<ComunicadoDetalle />} />
+        <Route path="admision" element={<Admision />} />
+        <Route path="contacto" element={<Contacto />} />
       </Route>
+      <Route path="/login" element={<LoginRoute />} />
+      <Route path="/sistema" element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="estudiantes" element={<Estudiantes />} />
+          <Route path="estudiantes/:id/cuenta" element={<EstadoCuenta />} />
+          <Route path="matriculas" element={<Matriculas />} />
+          <Route path="matriculas/nueva" element={<NuevaMatricula />} />
+          <Route path="pensiones" element={<Pensiones />} />
+          <Route path="pagos" element={<Pagos />} />
+          <Route path="pagos/nuevo" element={<RegistrarPago />} />
+          <Route path="reportes" element={<Reportes />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

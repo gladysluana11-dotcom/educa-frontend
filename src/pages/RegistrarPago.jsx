@@ -27,7 +27,7 @@ export default function RegistrarPago() {
   const enviar = async (e) => {
     e.preventDefault(); setEnviando(true); setError(null)
     const aplicaciones = Object.fromEntries(Object.entries(montos).filter(([, v]) => parseFloat(v) > 0))
-    try { const r = await api.post('/pagos', { ...f, alumno_id: Number(alumnoId), aplicaciones }); alert(r.mensaje); nav('/pagos') }
+    try { const r = await api.post('/pagos', { ...f, alumno_id: Number(alumnoId), aplicaciones }); alert(r.mensaje); nav('/sistema/pagos') }
     catch (err) { setError(err); setEnviando(false) }
   }
 
@@ -88,7 +88,7 @@ export default function RegistrarPago() {
           <ErrorMsg error={error} />
           <div className="flex gap-3">
             <BtnPrimario disabled={!cuenta || total <= 0 || enviando}>{enviando ? 'Registrando…' : 'Registrar pago'}</BtnPrimario>
-            <BtnSec onClick={() => nav('/pagos')}>Cancelar</BtnSec>
+            <BtnSec onClick={() => nav('/sistema/pagos')}>Cancelar</BtnSec>
           </div>
         </form>
       </Card>

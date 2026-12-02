@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { School } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { campo, ErrorMsg } from '../components/ui.jsx'
 
 export default function Login() {
   const { login } = useAuth()
+  const navigate = useNavigate()
   const [f, setF] = useState({ email: '', password: '' })
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
@@ -12,7 +14,7 @@ export default function Login() {
   const enviar = async (e) => {
     e.preventDefault()
     setEnviando(true); setError(null)
-    try { await login(f.email, f.password) } catch (err) { setError(err); setEnviando(false) }
+    try { await login(f.email, f.password); navigate('/sistema', { replace: true }) } catch (err) { setError(err); setEnviando(false) }
   }
 
   return (
@@ -31,6 +33,7 @@ export default function Login() {
 
       <div className="grid place-items-center p-6">
         <form onSubmit={enviar} className="w-full max-w-sm space-y-4">
+          <Link to="/" className="text-sm font-semibold text-brand hover:text-navy-800">← Volver a la página del colegio</Link>
           <h2 className="text-2xl font-bold">Iniciar sesión</h2>
           <label className="block text-sm font-semibold">Correo
             <input type="email" required autoComplete="username" className={`${campo} mt-1 w-full`} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />

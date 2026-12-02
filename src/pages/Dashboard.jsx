@@ -42,7 +42,7 @@ export default function Dashboard() {
           <h1 className="mt-2 text-3xl font-extrabold">¡{saludo()}, {user.nombre.split(' ')[0]}!</h1>
           <p className="mt-1 text-sm text-slate-600">Todo lo que necesitas para mantener tu colegio al día.</p>
           {puede('pagos.registrar') && (
-            <Link to="/pagos/nuevo" className="mt-5 inline-flex items-center gap-3 rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700">
+            <Link to="/sistema/pagos/nuevo" className="mt-5 inline-flex items-center gap-3 rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700">
               <Plus size={16} /> Registrar pago <ArrowRight size={16} />
             </Link>)}
         </div>
