@@ -5,11 +5,14 @@ import { campo, Card, Cargando, ErrorMsg, Tabla, useApi } from '../components/ui
 
 export default function Reportes() {
   const { data: lista } = useApi('/reportes')
+  const { data: catalogos } = useApi('/catalogos')
   const [tipo, setTipo] = useState('matriculados')
-  const [f, setF] = useState({ desde: '', hasta: '' })
+  const [f, setF] = useState({ desde: '', hasta: '', seccion_id: '', anio: String(new Date().getFullYear()) })
   const { data, error, cargando } = useApi(`/reportes/${tipo}`, f)
 
   const exportar = () => api.download(`/reportes/${tipo}`, { ...f, exportar: 'csv' }, `reporte_${tipo}.csv`).catch((e) => alert(e.message))
+  const filtraSeccion = ['matriculados', 'deudas', 'asistencia', 'avance'].includes(tipo)
+  const filtraFechas = ['pagos', 'asistencia'].includes(tipo)
 
   return (
     <div className="space-y-4">
@@ -22,8 +25,14 @@ export default function Reportes() {
           <select className={campo} value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Tipo de reporte">
             {(lista || []).map((r) => <option key={r.tipo} value={r.tipo}>{r.titulo}</option>)}
           </select>
-          <input type="date" aria-label="Desde" className={campo} value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} />
-          <input type="date" aria-label="Hasta" className={campo} value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} />
+          {filtraSeccion && <select className={campo} value={f.seccion_id} onChange={(e) => setF({ ...f, seccion_id: e.target.value })} aria-label="Sección">
+            <option value="">Todas las secciones</option>{catalogos?.secciones?.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+          </select>}
+          {filtraFechas && <>
+            <input type="date" aria-label="Desde" className={campo} value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} />
+            <input type="date" aria-label="Hasta" className={campo} value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} />
+          </>}
+          {tipo === 'ingresos' && <label className="text-sm font-semibold">Año<input type="number" min="2000" max="2100" className={`${campo} ml-2 w-28`} value={f.anio} onChange={(e) => setF({ ...f, anio: e.target.value })} /></label>}
         </div>
         <ErrorMsg error={error} />
         {cargando && !data ? <Cargando /> : data && (

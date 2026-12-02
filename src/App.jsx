@@ -21,6 +21,13 @@ import {
 } from './pages/Configuracion.jsx'
 import { Auditoria, RolesPermisos, Usuarios } from './pages/Seguridad.jsx'
 import {
+  AsistenciaAlumnos, AsistenciaDocentes, AvanceDetalle, Avances, MiAsistencia,
+} from './pages/Academico.jsx'
+import {
+  Admisiones, ComunicadosGestion, MensajesContacto,
+} from './pages/Comunicacion.jsx'
+import Perfil from './pages/Perfil.jsx'
+import {
   Admision, Comunicados, ComunicadoDetalle, Contacto, Inicio, Niveles, Nosotros,
 } from './pages/PublicPages.jsx'
 
@@ -70,6 +77,15 @@ export default function App() {
           <Route path="usuarios" element={<Usuarios />} />
           <Route path="roles" element={<RolesPermisos />} />
           <Route path="auditoria" element={<Auditoria />} />
+          <Route path="asistencia/alumnos" element={<AsistenciaAlumnos />} />
+          <Route path="asistencia/docentes" element={<AsistenciaDocentes />} />
+          <Route path="asistencia/mi-asistencia" element={<MiAsistencia />} />
+          <Route path="avances" element={<Avances />} />
+          <Route path="avances/:id" element={<AvanceDetalle />} />
+          <Route path="comunicados" element={<ComunicadosGestion />} />
+          <Route path="admisiones" element={<Admisiones />} />
+          <Route path="mensajes" element={<MensajesContacto />} />
+          <Route path="perfil" element={<Perfil />} />
           <Route path="pagos" element={<Pagos />} />
           <Route path="pagos/nuevo" element={<RegistrarPago />} />
           <Route path="reportes" element={<Reportes />} />

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, GraduationCap, ClipboardList, Wallet, Receipt, FileBarChart,
-  LogOut, Menu, School, ExternalLink, Users, ShieldCheck, History,
+  LogOut, Menu, School, ExternalLink, Users, ShieldCheck, History, CalendarCheck,
+  BookOpen, Megaphone, MessageSquareText, UserCircle,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useApi } from './ui.jsx'
@@ -25,8 +26,16 @@ const MENU = [
       { ruta: '/sistema/pensiones?tab=tarifas', texto: 'Tarifas', icono: Wallet, permiso: 'pensiones.gestionar' },
     ],
   },
-  { titulo: 'Docencia', opciones: [] },
+  { titulo: 'Docencia', opciones: [
+    { ruta: '/sistema/asistencia/alumnos', texto: 'Asistencia de alumnos', icono: CalendarCheck, permisos: ['asistencia.ver', 'asistencia.registrar'] },
+    { ruta: '/sistema/asistencia/docentes', texto: 'Asistencia docente', icono: CalendarCheck, permiso: 'asistencia.docentes' },
+    { ruta: '/sistema/asistencia/mi-asistencia', texto: 'Mi asistencia', icono: CalendarCheck, permiso: 'asistencia.marcar' },
+    { ruta: '/sistema/avances', texto: 'Avance de unidades', icono: BookOpen, permisos: ['avance.ver', 'avance.registrar'], activa: '/sistema/avances' },
+  ] },
   { titulo: 'Comunicación y reportes', opciones: [
+    { ruta: '/sistema/comunicados', texto: 'Comunicados', icono: Megaphone, permiso: 'comunicados.gestionar' },
+    { ruta: '/sistema/admisiones', texto: 'Solicitudes de admisión', icono: ClipboardList, permiso: 'web.gestionar' },
+    { ruta: '/sistema/mensajes', texto: 'Mensajes de contacto', icono: MessageSquareText, permiso: 'web.gestionar' },
     { ruta: '/sistema/reportes', texto: 'Reportes', icono: FileBarChart, permiso: 'reportes.ver', activa: '/sistema/reportes' },
   ] },
   { titulo: 'Administración', opciones: [
@@ -52,7 +61,11 @@ export default function Layout() {
   const { data: catalogos } = useApi('/catalogos')
   const grupos = MENU.map((grupo) => ({
     ...grupo,
-    opciones: grupo.opciones.filter((opcion) => !opcion.permiso || puede(opcion.permiso)),
+    opciones: grupo.opciones.filter((opcion) => opcion.permiso
+      ? puede(opcion.permiso)
+      : opcion.permisos
+        ? opcion.permisos.some((permiso) => puede(permiso))
+        : true),
   })).filter((grupo) => grupo.opciones.length > 0)
 
   return (
@@ -103,6 +116,9 @@ export default function Layout() {
         <div className="border-t border-white/10 p-4">
           <p className="truncate text-sm font-semibold">{user.nombre}</p>
           <p className="mb-3 text-xs text-blue-200/70">{user.rol}</p>
+          <Link to="/sistema/perfil" onClick={() => setAbierto(false)} className="mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100/80 hover:bg-navy-800 hover:text-white">
+            <UserCircle size={16} /> Mi perfil
+          </Link>
           <button onClick={logout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100/80 hover:bg-navy-800 hover:text-white">
             <LogOut size={16} /> Cerrar sesión
           </button>
