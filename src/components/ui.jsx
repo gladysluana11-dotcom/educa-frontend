@@ -35,7 +35,11 @@ export function useApi(path, params) {
       .catch((error) => setEstado({ data: null, meta: null, error, cargando: false }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, clave])
-  useEffect(cargar, [cargar])
+  useEffect(() => {
+    cargar()
+    window.addEventListener('sge:catalogos:actualizar', cargar)
+    return () => window.removeEventListener('sge:catalogos:actualizar', cargar)
+  }, [cargar])
   return { ...estado, recargar: cargar }
 }
 

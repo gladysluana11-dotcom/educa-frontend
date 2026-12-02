@@ -5,6 +5,7 @@ import {
   LogOut, Menu, School, ExternalLink,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useApi } from './ui.jsx'
 
 const MENU = [
   {
@@ -19,14 +20,23 @@ const MENU = [
     opciones: [
       { ruta: '/sistema/pagos/nuevo', texto: 'Registrar pago', icono: Receipt, permiso: 'pagos.registrar' },
       { ruta: '/sistema/pagos', texto: 'Pagos', icono: Receipt, permiso: 'pagos.ver', activa: '/sistema/pagos' },
-      { ruta: '/sistema/pensiones', texto: 'Tarifas', icono: Wallet, permiso: 'pensiones.gestionar' },
+      { ruta: '/sistema/pensiones?tab=deudas', texto: 'Deudas', icono: Wallet, permiso: 'deudas.ver' },
+      { ruta: '/sistema/pensiones?tab=conceptos', texto: 'Conceptos de cobro', icono: Wallet, permiso: 'pensiones.gestionar' },
+      { ruta: '/sistema/pensiones?tab=tarifas', texto: 'Tarifas', icono: Wallet, permiso: 'pensiones.gestionar' },
     ],
   },
   { titulo: 'Docencia', opciones: [] },
   { titulo: 'Comunicación y reportes', opciones: [
     { ruta: '/sistema/reportes', texto: 'Reportes', icono: FileBarChart, permiso: 'reportes.ver', activa: '/sistema/reportes' },
   ] },
-  { titulo: 'Administración', opciones: [] },
+  { titulo: 'Administración', opciones: [
+    { ruta: '/sistema/configuracion/colegio', texto: 'Datos del colegio', icono: School, permiso: 'configuracion.gestionar' },
+    { ruta: '/sistema/configuracion/anios', texto: 'Años escolares', icono: School, permiso: 'configuracion.gestionar' },
+    { ruta: '/sistema/configuracion/estructura', texto: 'Grados y secciones', icono: School, permiso: 'configuracion.gestionar' },
+    { ruta: '/sistema/configuracion/cursos', texto: 'Cursos', icono: School, permiso: 'configuracion.gestionar' },
+    { ruta: '/sistema/configuracion/docentes', texto: 'Docentes', icono: School, permiso: 'configuracion.gestionar' },
+    { ruta: '/sistema/configuracion/asignaciones', texto: 'Asignaciones', icono: School, permiso: 'configuracion.gestionar' },
+  ] },
   { titulo: 'Sitio', opciones: [
     { ruta: 'https://', texto: 'Ver página web', icono: ExternalLink, externo: true },
   ] },
@@ -36,6 +46,7 @@ export default function Layout() {
   const { user, logout, puede } = useAuth()
   const [abierto, setAbierto] = useState(false)
   const location = useLocation()
+  const { data: catalogos } = useApi('/catalogos')
   const grupos = MENU.map((grupo) => ({
     ...grupo,
     opciones: grupo.opciones.filter((opcion) => !opcion.permiso || puede(opcion.permiso)),
@@ -48,7 +59,7 @@ export default function Layout() {
           <span className="grid size-10 place-items-center rounded-xl bg-brand"><School size={22} /></span>
           <div className="leading-tight">
             <p className="text-lg font-extrabold tracking-wide">SGE</p>
-            <p className="text-xs text-blue-200/80">Gestión escolar</p>
+            <p className="text-xs text-blue-200/80">{catalogos?.anio_activo?.anio ? `Año escolar ${catalogos.anio_activo.anio}` : 'Gestión escolar'}</p>
           </div>
         </div>
 
@@ -69,9 +80,12 @@ export default function Layout() {
                     <Icono size={18} />{texto}
                   </a>
                 )
-                const isActive = activa
+                const path = ruta.split('?')[0]
+                const isActive = ruta.includes('?')
+                  ? `${location.pathname}${location.search}` === ruta
+                  : activa
                   ? location.pathname === activa || location.pathname.startsWith(`${activa}/`)
-                  : location.pathname === ruta
+                  : location.pathname === path
                 return (
                   <NavLink key={ruta} to={ruta} end onClick={() => setAbierto(false)}
                     className={() => `flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'bg-activo text-white shadow-lg shadow-blue-900/40' : 'text-blue-100/80 hover:bg-navy-800 hover:text-white'}`}>
@@ -94,9 +108,13 @@ export default function Layout() {
       {abierto && <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setAbierto(false)} />}
 
       <div className="min-w-0 flex-1">
-        <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-5 py-3 lg:hidden">
-          <button onClick={() => setAbierto(true)} aria-label="Abrir menú"><Menu /></button>
-          <span className="font-extrabold">SGE</span>
+        <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3">
+          <div className="flex items-center gap-3">
+            <button className="lg:hidden" onClick={() => setAbierto(true)} aria-label="Abrir menú"><Menu /></button>
+            <span className="font-extrabold lg:hidden">SGE</span>
+            <span className="hidden text-sm font-semibold text-slate-600 lg:inline">{user.nombre} · {user.rol}</span>
+          </div>
+          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-navy-800">{catalogos?.anio_activo?.anio ? `Año escolar ${catalogos.anio_activo.anio}` : 'Sin año activo'}</span>
         </header>
         <main className="mx-auto max-w-7xl p-5 lg:p-8"><Outlet /></main>
       </div>

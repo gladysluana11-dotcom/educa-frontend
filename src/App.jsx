@@ -17,6 +17,9 @@ import AlumnoFormulario from './pages/AlumnoFormulario.jsx'
 import AlumnoDetalle from './pages/AlumnoDetalle.jsx'
 import MatriculaDetalle from './pages/MatriculaDetalle.jsx'
 import {
+  AniosEscolares, Asignaciones, Cursos, DatosColegio, Docentes, EstructuraAcademica,
+} from './pages/Configuracion.jsx'
+import {
   Admision, Comunicados, ComunicadoDetalle, Contacto, Inicio, Niveles, Nosotros,
 } from './pages/PublicPages.jsx'
 
@@ -57,6 +60,12 @@ export default function App() {
           <Route path="matriculas/nueva" element={<NuevaMatricula />} />
           <Route path="matriculas/:id" element={<MatriculaDetalle />} />
           <Route path="pensiones" element={<Pensiones />} />
+          <Route path="configuracion/colegio" element={<DatosColegio />} />
+          <Route path="configuracion/anios" element={<AniosEscolares />} />
+          <Route path="configuracion/estructura" element={<EstructuraAcademica />} />
+          <Route path="configuracion/cursos" element={<Cursos />} />
+          <Route path="configuracion/docentes" element={<Docentes />} />
+          <Route path="configuracion/asignaciones" element={<Asignaciones />} />
           <Route path="pagos" element={<Pagos />} />
           <Route path="pagos/nuevo" element={<RegistrarPago />} />
           <Route path="reportes" element={<Reportes />} />

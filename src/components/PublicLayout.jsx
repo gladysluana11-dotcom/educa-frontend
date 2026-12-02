@@ -17,9 +17,12 @@ export default function PublicLayout() {
   const [menuAbierto, setMenuAbierto] = useState(false)
 
   useEffect(() => {
-    api.get('/publico/colegio')
-      .then((r) => setColegio(r.data))
+    const cargar = () => api.get('/publico/colegio')
+      .then((r) => { setColegio(r.data); setError(null) })
       .catch(setError)
+    cargar()
+    window.addEventListener('sge:catalogos:actualizar', cargar)
+    return () => window.removeEventListener('sge:catalogos:actualizar', cargar)
   }, [])
 
   const cerrarMenu = () => setMenuAbierto(false)
