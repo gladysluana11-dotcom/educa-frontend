@@ -15,6 +15,7 @@ import RegistrarPago from './pages/RegistrarPago.jsx'
 import EstadoCuenta from './pages/EstadoCuenta.jsx'
 import AlumnoFormulario from './pages/AlumnoFormulario.jsx'
 import AlumnoDetalle from './pages/AlumnoDetalle.jsx'
+import MatriculaDetalle from './pages/MatriculaDetalle.jsx'
 import {
   Admision, Comunicados, ComunicadoDetalle, Contacto, Inicio, Niveles, Nosotros,
 } from './pages/PublicPages.jsx'
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="estudiantes/:id/cuenta" element={<EstadoCuenta />} />
           <Route path="matriculas" element={<Matriculas />} />
           <Route path="matriculas/nueva" element={<NuevaMatricula />} />
+          <Route path="matriculas/:id" element={<MatriculaDetalle />} />
           <Route path="pensiones" element={<Pensiones />} />
           <Route path="pagos" element={<Pagos />} />
           <Route path="pagos/nuevo" element={<RegistrarPago />} />
