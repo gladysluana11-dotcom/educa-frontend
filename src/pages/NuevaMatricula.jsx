@@ -8,10 +8,19 @@ export default function NuevaMatricula() {
   const nav = useNavigate()
   const { data: cat } = useApi('/catalogos')
   const [alumno, setAlumno] = useState(null)
+  const [sp] = useSearchParams()
   const [f, setF] = useState({ seccion_id: '', fecha: new Date().toISOString().slice(0, 10), tipo: 'nueva', observacion: '', confirmar_ahora: true })
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
+
+  useEffect(() => {
+    const alumnoId = sp.get('alumno_id')
+    if (!alumnoId) return
+    api.get(`/alumnos/${alumnoId}`)
+      .then(({ data }) => setAlumno({ ...data, nombre: data.nombre }))
+      .catch(setError)
+  }, [sp])
 
   const enviar = async (e) => {
     e.preventDefault(); setEnviando(true); setError(null)

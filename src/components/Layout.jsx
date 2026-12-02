@@ -1,20 +1,45 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, GraduationCap, ClipboardList, Wallet, Receipt, FileBarChart, LogOut, Menu, School } from 'lucide-react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import {
+  LayoutDashboard, GraduationCap, ClipboardList, Wallet, Receipt, FileBarChart,
+  LogOut, Menu, School, ExternalLink,
+} from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const MENU = [
-  { a: '/sistema', t: 'Dashboard', i: LayoutDashboard, p: ['dashboard.ver'] },
-  { a: '/sistema/estudiantes', t: 'Estudiantes', i: GraduationCap, p: ['alumnos.ver'] },
-  { a: '/sistema/matriculas', t: 'Matrículas', i: ClipboardList, p: ['matriculas.ver'] },
-  { a: '/sistema/pensiones', t: 'Pensiones', i: Wallet, p: ['pensiones.gestionar', 'deudas.ver'] },
-  { a: '/sistema/pagos', t: 'Pagos y comprobantes', i: Receipt, p: ['pagos.ver'] },
-  { a: '/sistema/reportes', t: 'Reportes', i: FileBarChart, p: ['reportes.ver'] },
+  {
+    titulo: 'Académico-administrativo',
+    opciones: [
+      { ruta: '/sistema/estudiantes', texto: 'Alumnos', icono: GraduationCap, permiso: 'alumnos.ver', activa: '/sistema/estudiantes' },
+      { ruta: '/sistema/matriculas', texto: 'Matrículas', icono: ClipboardList, permiso: 'matriculas.ver', activa: '/sistema/matriculas' },
+    ],
+  },
+  {
+    titulo: 'Tesorería',
+    opciones: [
+      { ruta: '/sistema/pagos/nuevo', texto: 'Registrar pago', icono: Receipt, permiso: 'pagos.registrar' },
+      { ruta: '/sistema/pagos', texto: 'Pagos', icono: Receipt, permiso: 'pagos.ver', activa: '/sistema/pagos' },
+      { ruta: '/sistema/pensiones', texto: 'Tarifas', icono: Wallet, permiso: 'pensiones.gestionar' },
+    ],
+  },
+  { titulo: 'Docencia', opciones: [] },
+  { titulo: 'Comunicación y reportes', opciones: [
+    { ruta: '/sistema/reportes', texto: 'Reportes', icono: FileBarChart, permiso: 'reportes.ver', activa: '/sistema/reportes' },
+  ] },
+  { titulo: 'Administración', opciones: [] },
+  { titulo: 'Sitio', opciones: [
+    { ruta: 'https://', texto: 'Ver página web', icono: ExternalLink, externo: true },
+  ] },
 ]
 
 export default function Layout() {
   const { user, logout, puede } = useAuth()
   const [abierto, setAbierto] = useState(false)
+  const location = useLocation()
+  const grupos = MENU.map((grupo) => ({
+    ...grupo,
+    opciones: grupo.opciones.filter((opcion) => !opcion.permiso || puede(opcion.permiso)),
+  })).filter((grupo) => grupo.opciones.length > 0)
 
   return (
     <div className="min-h-screen lg:flex">
@@ -27,12 +52,34 @@ export default function Layout() {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3" aria-label="Principal">
-          {MENU.filter((m) => puede(...m.p)).map(({ a, t, i: Icono }) => (
-            <NavLink key={a} to={a} end={a === '/sistema'} onClick={() => setAbierto(false)}
+        <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4" aria-label="Principal">
+          {puede('dashboard.ver') && (
+            <NavLink to="/sistema" end onClick={() => setAbierto(false)}
               className={({ isActive }) => `flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'bg-activo text-white shadow-lg shadow-blue-900/40' : 'text-blue-100/80 hover:bg-navy-800 hover:text-white'}`}>
-              <Icono size={18} /> {t}
+              <LayoutDashboard size={18} /> Inicio
             </NavLink>
+          )}
+          {grupos.map((grupo) => (
+            <div key={grupo.titulo} className="space-y-1">
+              <p className="px-4 pt-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-200/60">{grupo.titulo}</p>
+              {grupo.opciones.map(({ ruta, texto, icono: Icono, activa, externo }) => {
+                if (externo) return (
+                  <a key={texto} href="/" target="_blank" rel="noreferrer" onClick={() => setAbierto(false)}
+                    className="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-blue-100/80 transition-colors hover:bg-navy-800 hover:text-white">
+                    <Icono size={18} />{texto}
+                  </a>
+                )
+                const isActive = activa
+                  ? location.pathname === activa || location.pathname.startsWith(`${activa}/`)
+                  : location.pathname === ruta
+                return (
+                  <NavLink key={ruta} to={ruta} end onClick={() => setAbierto(false)}
+                    className={() => `flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'bg-activo text-white shadow-lg shadow-blue-900/40' : 'text-blue-100/80 hover:bg-navy-800 hover:text-white'}`}>
+                    <Icono size={18} />{texto}
+                  </NavLink>
+                )
+              })}
+            </div>
           ))}
         </nav>
 
