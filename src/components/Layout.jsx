@@ -59,6 +59,20 @@ export default function Layout() {
   const [abierto, setAbierto] = useState(false)
   const location = useLocation()
   const { data: catalogos } = useApi('/catalogos')
+  const titulo = location.pathname === '/sistema' ? 'Inicio'
+    : location.pathname.includes('/estudiantes') ? 'Alumnos'
+      : location.pathname.includes('/matriculas') ? 'Matrículas'
+        : location.pathname.includes('/pagos') ? 'Pagos'
+          : location.pathname.includes('/pensiones') ? 'Pensiones'
+            : location.pathname.includes('/configuracion') ? 'Configuración'
+              : location.pathname.includes('/usuarios') ? 'Usuarios'
+                : location.pathname.includes('/roles') ? 'Roles y permisos'
+                  : location.pathname.includes('/asistencia') ? 'Asistencia'
+                    : location.pathname.includes('/avances') ? 'Avance de unidades'
+                      : location.pathname.includes('/comunicados') ? 'Comunicados'
+                        : location.pathname.includes('/reportes') ? 'Reportes'
+                          : location.pathname.includes('/perfil') ? 'Mi perfil'
+                            : 'Gestión escolar'
   const grupos = MENU.map((grupo) => ({
     ...grupo,
     opciones: grupo.opciones.filter((opcion) => opcion.permiso
@@ -70,7 +84,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col bg-sidebar text-white transition-transform lg:static lg:translate-x-0 ${abierto ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-30 flex w-[240px] flex-col bg-sidebar text-white transition-transform lg:static lg:translate-x-0 ${abierto ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center gap-3 px-6 py-6">
           <span className="grid size-10 place-items-center rounded-xl bg-brand"><School size={22} /></span>
           <div className="leading-tight">
@@ -82,17 +96,17 @@ export default function Layout() {
         <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4" aria-label="Principal">
           {puede('dashboard.ver') && (
             <NavLink to="/sistema" end onClick={() => setAbierto(false)}
-              className={({ isActive }) => `flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'bg-activo text-white shadow-lg shadow-blue-900/40' : 'text-blue-100/80 hover:bg-navy-800 hover:text-white'}`}>
+              className={({ isActive }) => `flex items-center gap-3 border-l-[3px] px-4 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'border-[#e9a23b] bg-[#284b7a] text-white' : 'border-transparent text-blue-100/90 hover:bg-[#284b7a] hover:text-white'}`}>
               <LayoutDashboard size={18} /> Inicio
             </NavLink>
           )}
           {grupos.map((grupo) => (
             <div key={grupo.titulo} className="space-y-1">
-              <p className="px-4 pt-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-200/60">{grupo.titulo}</p>
+              <p className="px-4 pt-2 text-[11px] font-bold uppercase tracking-[0.05em] text-[#e9a23b]">{grupo.titulo}</p>
               {grupo.opciones.map(({ ruta, texto, icono: Icono, activa, externo }) => {
                 if (externo) return (
                   <a key={texto} href="/" target="_blank" rel="noreferrer" onClick={() => setAbierto(false)}
-                    className="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-blue-100/80 transition-colors hover:bg-navy-800 hover:text-white">
+                    className="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-blue-100/90 transition-colors hover:bg-[#284b7a] hover:text-white">
                     <Icono size={18} />{texto}
                   </a>
                 )
@@ -104,7 +118,7 @@ export default function Layout() {
                   : location.pathname === path
                 return (
                   <NavLink key={ruta} to={ruta} end onClick={() => setAbierto(false)}
-                    className={() => `flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'bg-activo text-white shadow-lg shadow-blue-900/40' : 'text-blue-100/80 hover:bg-navy-800 hover:text-white'}`}>
+                    className={() => `flex items-center gap-3 border-l-[3px] px-4 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'border-[#e9a23b] bg-[#284b7a] text-white' : 'border-transparent text-blue-100/90 hover:bg-[#284b7a] hover:text-white'}`}>
                     <Icono size={18} />{texto}
                   </NavLink>
                 )
@@ -116,10 +130,10 @@ export default function Layout() {
         <div className="border-t border-white/10 p-4">
           <p className="truncate text-sm font-semibold">{user.nombre}</p>
           <p className="mb-3 text-xs text-blue-200/70">{user.rol}</p>
-          <Link to="/sistema/perfil" onClick={() => setAbierto(false)} className="mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100/80 hover:bg-navy-800 hover:text-white">
+          <Link to="/sistema/perfil" onClick={() => setAbierto(false)} className="mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100/90 hover:bg-[#284b7a] hover:text-white">
             <UserCircle size={16} /> Mi perfil
           </Link>
-          <button onClick={logout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100/80 hover:bg-navy-800 hover:text-white">
+          <button onClick={logout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100/90 hover:bg-[#284b7a] hover:text-white">
             <LogOut size={16} /> Cerrar sesión
           </button>
         </div>
@@ -127,13 +141,12 @@ export default function Layout() {
       {abierto && <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setAbierto(false)} />}
 
       <div className="min-w-0 flex-1">
-        <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#dde3ea] bg-white px-5 py-3">
           <div className="flex items-center gap-3">
             <button className="lg:hidden" onClick={() => setAbierto(true)} aria-label="Abrir menú"><Menu /></button>
-            <span className="font-extrabold lg:hidden">SGE</span>
-            <span className="hidden text-sm font-semibold text-slate-600 lg:inline">{user.nombre} · {user.rol}</span>
+            <h1 className="text-lg font-bold text-navy-900">{titulo}</h1>
           </div>
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-navy-800">{catalogos?.anio_activo?.anio ? `Año escolar ${catalogos.anio_activo.anio}` : 'Sin año activo'}</span>
+          <span className="text-right text-sm text-muted">{user.nombre} · {user.rol} <span className="ml-2 hidden rounded-full bg-[#eef2f7] px-2 py-1 text-xs font-semibold text-navy-800 sm:inline">{catalogos?.anio_activo?.anio ? `Año escolar ${catalogos.anio_activo.anio}` : 'Sin año activo'}</span></span>
         </header>
         <main className="mx-auto max-w-7xl p-5 lg:p-8"><Outlet /></main>
       </div>

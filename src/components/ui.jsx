@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { api } from '../lib/api.js'
 
 export const Card = ({ className = '', children }) => (
-  <section className={`rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 ${className}`}>{children}</section>
+  <section className={`rounded-lg border border-[#dde3ea] bg-white p-4 ${className}`}>{children}</section>
 )
 
 const TONOS = {
@@ -22,7 +22,7 @@ export const Badge = ({ estado, tono }) => (
 
 export const Cargando = () => <p className="p-6 text-sm text-muted">Cargando…</p>
 export const ErrorMsg = ({ error }) => error && (
-  <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error.message || String(error)}</p>
+  <p role="alert" className="rounded-lg border border-[#f5c2c0] bg-[#fdecea] px-4 py-3 text-sm text-[#c62828]">{error.message || String(error)}</p>
 )
 
 /** Carga un endpoint y expone {data, meta, error, cargando, recargar}. */
@@ -75,7 +75,7 @@ export const Paginacion = ({ meta, onPagina }) => meta && meta.ultima_pagina > 1
   </div>
 )
 
-export const campo = 'rounded-lg border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-200 focus:ring-2 focus:ring-brand'
+export const campo = 'rounded-md border border-[#c5ced8] bg-white px-3 py-2 text-sm focus:border-[#284b7a] focus:ring-2 focus:ring-[#9cc0ef]'
 
 /** Página de listado genérica: título, filtros opcionales, tabla paginada. */
 export function ListaPagina({ titulo, ruta, columnas, filtros, acciones, buscar = true }) {
