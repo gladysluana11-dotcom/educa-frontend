@@ -42,7 +42,7 @@ function Fecha({ value }) {
   if (!value) return null
   const day = value.slice(0, 10)
   const fecha = new Date(`${day}T12:00:00`)
-  return <span>{Number.isNaN(fecha.getTime()) ? day : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
+  return <span>{Number.isNaN(fecha.getTime()) ? day : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
 }
 
 function ComunicadoCard({ comunicado }) {
@@ -115,7 +115,7 @@ export function Nosotros() {
   const { colegio } = useOutletContext()
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 sm:py-16">
-      <PageHeading eyebrow="Quiénes somos" title="Nosotros">{colegio?.nombre || 'Colegio Salesian Innova'}</PageHeading>
+      <PageHeading title="Nosotros" />
       <div className="grid gap-5 md:grid-cols-2">
         <article className={`${cardClass} bg-gradient-to-br from-white to-blue-50`}>
           <h2 className="text-xl font-bold text-navy-900">Misión</h2>
@@ -146,7 +146,7 @@ export function Niveles() {
   const { loading, data, error } = usePublicData('/publico/niveles')
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 sm:py-16">
-      <PageHeading eyebrow="Propuesta educativa" title="Niveles educativos">Conoce las etapas de formación y las áreas curriculares que acompañan el desarrollo de nuestros estudiantes.</PageHeading>
+      <PageHeading title="Niveles educativos" />
       {loading ? <Loading /> : error ? <LoadError error={error} /> : data?.length ? (
         <div className="space-y-5">
           {data.map((nivel) => (
@@ -166,7 +166,7 @@ export function Comunicados() {
   const { loading, data, error } = usePublicData('/publico/comunicados')
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 sm:py-16">
-      <PageHeading eyebrow="Actualidad" title="Comunicados">Noticias y avisos del colegio para nuestra comunidad educativa.</PageHeading>
+      <PageHeading title="Comunicados" />
       {loading ? <Loading /> : error ? <LoadError error={error} /> : data?.length ? (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{data.map((comunicado) => <ComunicadoCard key={comunicado.id} comunicado={comunicado} />)}</div>
       ) : <p className="text-sm text-slate-500">No hay comunicados publicados.</p>}
@@ -179,12 +179,12 @@ export function ComunicadoDetalle() {
   const { loading, data, error } = usePublicData(`/publico/comunicados/${encodeURIComponent(id)}`)
   return (
     <section className="mx-auto max-w-4xl px-5 py-12 sm:py-16">
-      <Link to="/comunicados" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-brand hover:text-navy-800"><ArrowLeft size={16} /> Volver a comunicados</Link>
       {loading ? <Loading /> : error ? <LoadError error={error} /> : (
         <article className={cardClass}>
-          <p className="mb-3 text-sm font-semibold text-slate-500">Publicado el <Fecha value={data.fecha} /></p>
           <h1 className="text-3xl font-extrabold leading-tight text-navy-900">{data.titulo}</h1>
+          <p className="mb-3 mt-2 text-sm font-semibold text-slate-500">Publicado el <Fecha value={data.fecha} /></p>
           <p className="mt-6 whitespace-pre-line text-base leading-8 text-slate-700">{data.contenido}</p>
+          <Link to="/comunicados" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-navy-800"><ArrowLeft size={16} /> Volver a comunicados</Link>
         </article>
       )}
     </section>
@@ -242,7 +242,7 @@ export function Admision() {
 
   return (
     <section className="mx-auto max-w-4xl px-5 py-12 sm:py-16">
-      <PageHeading eyebrow="Únete a nuestra comunidad" title="Solicitud de admisión">Complete el formulario y la secretaría del colegio se comunicará con usted para continuar el proceso.</PageHeading>
+      <PageHeading title="Solicitud de admisión">Complete el formulario y la secretaría del colegio se comunicará con usted para continuar el proceso.</PageHeading>
       <div className={cardClass}>
         <FormAlert error={error} success={success} />
         {niveles.error && <div className="mb-5"><LoadError error={niveles.error} /></div>}
@@ -311,7 +311,7 @@ export function Contacto() {
 
   return (
     <section className="mx-auto max-w-4xl px-5 py-12 sm:py-16">
-      <PageHeading eyebrow="Estamos para ayudarte" title="Contacto"> {[colegio?.direccion, colegio?.distrito].filter(Boolean).join(', ') || 'Dirección no disponible'} · Tel. {colegio?.telefono || 'no disponible'} · {colegio?.email || 'correo no disponible'}</PageHeading>
+      <PageHeading title="Contacto">{[colegio?.direccion, colegio?.distrito].filter(Boolean).join(', ')} · Tel. {colegio?.telefono || ''} · {colegio?.email || ''}</PageHeading>
       <div className={cardClass}>
         <FormAlert error={error} success={success} />
         <form onSubmit={enviar} noValidate>

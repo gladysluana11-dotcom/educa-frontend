@@ -15,6 +15,14 @@ export default function PublicLayout() {
   const [colegio, setColegio] = useState(null)
   const [error, setError] = useState(null)
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [desplazado, setDesplazado] = useState(false)
+
+  useEffect(() => {
+    const actualizar = () => setDesplazado(window.scrollY > 8)
+    actualizar()
+    window.addEventListener('scroll', actualizar, { passive: true })
+    return () => window.removeEventListener('scroll', actualizar)
+  }, [])
 
   useEffect(() => {
     const cargar = () => api.get('/publico/colegio')
@@ -29,7 +37,7 @@ export default function PublicLayout() {
 
   return (
     <div className="min-h-screen bg-surface">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <header className={`sticky top-0 z-30 border-b border-[#dde3ea] bg-white transition-shadow ${desplazado ? 'shadow-md' : ''}`}>
         <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3" aria-label="Navegación principal">
           <Link to="/" onClick={cerrarMenu} className="flex items-center gap-3 text-navy-900">
             <span className="grid size-11 place-items-center rounded-xl bg-sidebar text-white"><School size={23} /></span>
@@ -50,7 +58,7 @@ export default function PublicLayout() {
                 key={ruta}
                 to={ruta}
                 onClick={cerrarMenu}
-                className={({ isActive }) => `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${isActive ? 'bg-blue-50 text-brand' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-900'}`}
+                className={({ isActive }) => `rounded-md px-3 py-2 text-sm font-semibold transition-colors ${isActive ? 'border-b-2 border-[#e9a23b] bg-[#eef2f7] text-navy-900' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-900'}`}
               >
                 {texto}
               </NavLink>
@@ -58,7 +66,7 @@ export default function PublicLayout() {
             <Link
               to="/login"
               onClick={cerrarMenu}
-              className="mt-1 rounded-lg bg-activo px-4 py-2.5 text-center text-sm font-bold text-white shadow-sm hover:brightness-95 md:ml-2 md:mt-0"
+              className="mt-1 rounded-md bg-[#284b7a] px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-[#1d3557] md:ml-2 md:mt-0"
             >
               Intranet
             </Link>
