@@ -66,6 +66,7 @@ export default function MatriculaDetalle() {
               <Info label="Fecha de nacimiento" value={matricula.fecha_nacimiento || '—'} />
               <Info label="Apoderados" value={matricula.apoderados?.map((apoderado) => `${apoderado.nombre} (${apoderado.parentesco}, ${apoderado.telefono || '—'})`).join('; ') || '—'} />
               {matricula.observacion && <Info label="Observación" value={matricula.observacion} />}
+              {matricula.documento_url && <div><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Documento</dt><dd className="mt-1"><a href={matricula.documento_url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand underline">Ver documento de matrícula</a></dd></div>}
             </dl>
           </Card>
 

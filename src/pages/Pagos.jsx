@@ -51,8 +51,12 @@ export default function Pagos() {
           { titulo: 'Medio', render: (p) => <span className="capitalize">{p.medio}</span> },
           { titulo: 'Monto', derecha: true, render: (p) => soles(p.monto_total) },
           { titulo: 'Estado', render: (p) => <Badge estado={p.estado} /> },
-          { titulo: '', render: (p) => p.estado === 'registrado' && puede('pagos.anular') && (
-            <button onClick={() => setAnular(p)} className="text-xs font-semibold text-bad hover:underline">Anular</button>) },
+          { titulo: '', render: (p) => (
+            <div className="flex items-center gap-3">
+              <Link to={`/sistema/pagos/${p.id}`} className="text-xs font-semibold text-brand hover:underline">Ver detalle</Link>
+              {p.estado === 'registrado' && puede('pagos.anular') && <button onClick={() => setAnular(p)} className="text-xs font-semibold text-bad hover:underline">Anular</button>}
+            </div>
+          ) },
         ]}
       />
       {anular && <AnularPago pago={anular} onClose={() => setAnular(null)} onHecho={() => { setAnular(null); setVersion((v) => v + 1) }} />}

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Badge, Card, ErrorMsg, campo, useApi } from '../components/ui.jsx'
 import { AlumnoPicker, BtnPrimario, BtnSec, Campo } from '../components/forms.jsx'
 import { api, soles } from '../lib/api.js'
+import CloudinaryUpload from '../components/CloudinaryUpload.jsx'
 
 export default function RegistrarPago() {
   const nav = useNavigate()
@@ -11,9 +12,10 @@ export default function RegistrarPago() {
   const [alumnoId, setAlumnoId] = useState(sp.get('alumno_id') || sp.get('alumno'))
   const [cuenta, setCuenta] = useState(null)
   const [montos, setMontos] = useState({})
-  const [f, setF] = useState({ fecha: new Date().toISOString().slice(0, 10), medio: 'efectivo', numero_operacion: '', observacion: '' })
+  const [f, setF] = useState({ fecha: new Date().toISOString().slice(0, 10), medio: 'efectivo', numero_operacion: '', observacion: '', comprobante_url: '' })
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
+  const [comprobanteRequerido, setComprobanteRequerido] = useState(false)
 
   useEffect(() => {
     if (!alumnoId) return
@@ -27,6 +29,12 @@ export default function RegistrarPago() {
 
   const enviar = async (e) => {
     e.preventDefault(); setEnviando(true); setError(null)
+    if (['yape', 'transferencia', 'deposito'].includes(f.medio) && !f.comprobante_url) {
+      setComprobanteRequerido(true)
+      setEnviando(false)
+      return
+    }
+    setComprobanteRequerido(false)
     const aplicaciones = Object.fromEntries(Object.entries(montos).filter(([, v]) => parseFloat(v) > 0))
     try { const r = await api.post('/pagos', { ...f, alumno_id: Number(alumnoId), aplicaciones }); alert(r.mensaje); nav('/sistema/pagos') }
     catch (err) { setError(err); setEnviando(false) }
@@ -73,7 +81,7 @@ export default function RegistrarPago() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Campo etiqueta="Fecha" requerido error={errorCampo('fecha')}><input required type="date" max={new Date().toISOString().slice(0, 10)} className={`${campo} w-full`} value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></Campo>
                 <Campo etiqueta="Medio de pago" requerido error={errorCampo('medio')}>
-                  <select required className={`${campo} w-full`} value={f.medio} onChange={(e) => setF({ ...f, medio: e.target.value })}>
+                  <select required className={`${campo} w-full`} value={f.medio} onChange={(e) => { setF({ ...f, medio: e.target.value }); setComprobanteRequerido(false) }}>
                     {(cat?.medios_pago || ['efectivo']).map((m) => <option key={m} value={m}>{m[0].toUpperCase() + m.slice(1)}</option>)}
                   </select>
                 </Campo>
@@ -82,6 +90,13 @@ export default function RegistrarPago() {
                 )}
                 <Campo etiqueta="Observación" error={errorCampo('observacion')}><input maxLength={255} className={`${campo} w-full`} value={f.observacion} onChange={(e) => setF({ ...f, observacion: e.target.value })} /></Campo>
               </div>
+              <CloudinaryUpload
+                label="Comprobante de pago"
+                required={['yape', 'transferencia', 'deposito'].includes(f.medio)}
+                value={f.comprobante_url}
+                onChange={(comprobante_url) => { setF((current) => ({ ...current, comprobante_url })); setComprobanteRequerido(false); setError(null) }}
+                error={errorCampo('comprobante_url') || (comprobanteRequerido ? 'El comprobante es obligatorio para Yape, transferencia o depósito.' : '')}
+              />
 
               <div className="flex items-center justify-between rounded-xl bg-hero px-4 py-3">
                 <span className="text-sm font-semibold">Total a cobrar</span>

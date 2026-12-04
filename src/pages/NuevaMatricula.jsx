@@ -3,13 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, ErrorMsg, campo, useApi } from '../components/ui.jsx'
 import { AlumnoPicker, BtnPrimario, BtnSec, Campo } from '../components/forms.jsx'
 import { api } from '../lib/api.js'
+import CloudinaryUpload from '../components/CloudinaryUpload.jsx'
 
 export default function NuevaMatricula() {
   const nav = useNavigate()
   const { data: cat } = useApi('/catalogos')
   const [alumno, setAlumno] = useState(null)
   const [sp] = useSearchParams()
-  const [f, setF] = useState({ seccion_id: '', fecha: new Date().toISOString().slice(0, 10), tipo: 'nueva', observacion: '', confirmar_ahora: true })
+  const [f, setF] = useState({ seccion_id: '', fecha: new Date().toISOString().slice(0, 10), tipo: 'nueva', observacion: '', documento_url: '', confirmar_ahora: true })
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
@@ -58,6 +59,7 @@ export default function NuevaMatricula() {
             <Campo etiqueta="Fecha" requerido error={errorCampo('fecha')}><input required type="date" className={`${campo} w-full`} value={f.fecha} onChange={set('fecha')} /></Campo>
           </div>
           <Campo etiqueta="Observación" error={errorCampo('observacion')}><input maxLength={255} className={`${campo} w-full`} value={f.observacion} onChange={set('observacion')} /></Campo>
+          <CloudinaryUpload label="Documento de matrícula" value={f.documento_url} onChange={(documento_url) => { setF((current) => ({ ...current, documento_url })); setError(null) }} error={errorCampo('documento_url')} />
           <p className="text-xs text-muted">RN-04: un alumno solo puede tener una matrícula vigente por año. RN-05: no se permite exceder las vacantes de la sección.</p>
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={f.confirmar_ahora} onChange={set('confirmar_ahora')} /> Confirmar inmediatamente y generar el cronograma de cuotas (RN-06)</label>
           <ErrorMsg error={error} />

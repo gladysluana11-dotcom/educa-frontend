@@ -3,10 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { api } from '../lib/api.js'
 import { Card, Cargando, ErrorMsg, campo } from '../components/ui.jsx'
+import CloudinaryUpload from '../components/CloudinaryUpload.jsx'
 
 const parentescos = ['Padre', 'Madre', 'Tutor', 'Abuelo(a)', 'Tío(a)', 'Hermano(a)', 'Otro']
 const vacio = {
-  dni: '', nombres: '', apellidos: '', fecha_nacimiento: '', sexo: 'F', direccion: '', telefono: '',
+  dni: '', nombres: '', apellidos: '', fecha_nacimiento: '', sexo: 'F', direccion: '', telefono: '', foto_url: '',
   apo_dni: '', apo_nombres: '', apo_apellidos: '', apo_telefono: '', apo_email: '', apo_parentesco: 'Padre',
 }
 
@@ -36,6 +37,7 @@ export default function AlumnoFormulario() {
         dni: data.dni, nombres: data.nombres, apellidos: data.apellidos,
         fecha_nacimiento: data.fecha_nacimiento, sexo: data.sexo, direccion: data.direccion || '',
         telefono: data.telefono || '', estado: data.estado,
+        foto_url: data.foto_url || '',
       }))
       .catch(setError)
       .finally(() => setCargando(false))
@@ -78,6 +80,7 @@ export default function AlumnoFormulario() {
             <Field label="Sexo" name="sexo" error={error?.errors} required><select required className={`${campo} mt-1 w-full`} value={form.sexo} onChange={update('sexo')}><option value="F">Femenino</option><option value="M">Masculino</option></select></Field>
             <Field label="Teléfono" name="telefono" error={error?.errors}><input maxLength="15" className={`${campo} mt-1 w-full`} value={form.telefono} onChange={update('telefono')} /></Field>
             <Field label="Dirección" name="direccion" error={error?.errors}><input maxLength="200" className={`${campo} mt-1 w-full`} value={form.direccion} onChange={update('direccion')} /></Field>
+            <CloudinaryUpload label="Foto del alumno" value={form.foto_url} onChange={(foto_url) => { setForm((current) => ({ ...current, foto_url })); setError(null) }} error={error?.errors?.foto_url?.[0]} />
             {editar && <Field label="Estado" name="estado" error={error?.errors}><select className={`${campo} mt-1 w-full`} value={form.estado} onChange={update('estado')}>{['activo', 'retirado', 'egresado', 'inactivo'].map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}</select></Field>}
           </div>
         </Card>

@@ -65,7 +65,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <section className="relative isolate flex min-h-[140px] items-center justify-between gap-4 overflow-hidden rounded-lg bg-[#43546a] px-5 py-5 text-white sm:px-7">
-        <img src="/img/campus.webp" width="1920" height="1080" alt="" aria-hidden="true"
+        <img src="/img/campus.webp" width="2048" height="768" alt="" aria-hidden="true"
           loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-[#26384f]/65" aria-hidden="true" />
         <div>

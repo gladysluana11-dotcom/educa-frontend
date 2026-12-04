@@ -75,6 +75,7 @@ export default function AlumnoDetalle() {
                 <p className="mt-2 text-sm text-slate-600">Código: <strong>{alumno.codigo}</strong> · DNI: {alumno.dni} · Nacimiento: {alumno.fecha_nacimiento} · Sexo: {alumno.sexo === 'F' ? 'Femenino' : 'Masculino'}</p>
                 <p className="mt-1 text-sm text-slate-600">{alumno.direccion || 'Dirección no registrada'}{alumno.telefono ? ` · Tel. ${alumno.telefono}` : ''}</p>
               </div>
+              {alumno.foto_url && <img src={alumno.foto_url} alt={`Foto de ${alumno.nombre}`} className="h-24 w-24 rounded-lg border border-slate-200 object-cover" />}
               <div className="flex flex-wrap gap-2">
                 {puede('alumnos.gestionar') && <Link to={`/sistema/estudiantes/${id}/editar`} className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-navy-900 ring-1 ring-slate-200"><Edit3 size={15} /> Editar</Link>}
                 {puede('matriculas.gestionar') && alumno.estado === 'activo' && (

@@ -68,7 +68,7 @@ export function Inicio() {
   return (
     <div>
       <section className="relative isolate flex min-h-[60vh] items-center justify-center overflow-hidden bg-[#43546a] px-5 py-16 text-center text-white">
-        <img src="/img/campus.webp" width="1920" height="1080" alt="" aria-hidden="true"
+        <img src="/img/campus.webp" width="2048" height="768" alt="" aria-hidden="true"
           loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-[#26384f]/65" aria-hidden="true" />
         <div className="max-w-4xl">

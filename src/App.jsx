@@ -12,6 +12,7 @@ import Pagos from './pages/Pagos.jsx'
 import Reportes from './pages/Reportes.jsx'
 import NuevaMatricula from './pages/NuevaMatricula.jsx'
 import RegistrarPago from './pages/RegistrarPago.jsx'
+import PagoDetalle from './pages/PagoDetalle.jsx'
 import EstadoCuenta from './pages/EstadoCuenta.jsx'
 import AlumnoFormulario from './pages/AlumnoFormulario.jsx'
 import AlumnoDetalle from './pages/AlumnoDetalle.jsx'
@@ -88,6 +89,7 @@ export default function App() {
           <Route path="perfil" element={<Perfil />} />
           <Route path="pagos" element={<Pagos />} />
           <Route path="pagos/nuevo" element={<RegistrarPago />} />
+          <Route path="pagos/:id" element={<PagoDetalle />} />
           <Route path="reportes" element={<Reportes />} />
         </Route>
       </Route>
