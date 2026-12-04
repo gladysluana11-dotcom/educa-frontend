@@ -10,10 +10,10 @@ const vacio = {
   apo_dni: '', apo_nombres: '', apo_apellidos: '', apo_telefono: '', apo_email: '', apo_parentesco: 'Padre',
 }
 
-function Field({ name, label, error, children }) {
+function Field({ name, label, error, required = false, children }) {
   return (
-    <label className="block text-sm font-semibold text-slate-700">
-      {label}
+    <label className="block text-xs font-semibold text-slate-700">
+      {label}{required && <span aria-hidden="true"> *</span>}
       {children}
       {error?.[name]?.[0] && <span className="mt-1 block text-xs font-medium text-red-700">{error[name][0]}</span>}
     </label>
@@ -71,14 +71,14 @@ export default function AlumnoFormulario() {
         <Card>
           <h2 className="mb-4 text-lg font-bold">Datos del alumno</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="DNI" name="dni" error={error?.errors}><input required inputMode="numeric" maxLength="8" pattern="[0-9]{8}" className={`${campo} mt-1 w-full`} value={form.dni} onChange={update('dni')} /></Field>
-            <Field label="Nombres" name="nombres" error={error?.errors}><input required maxLength="80" className={`${campo} mt-1 w-full`} value={form.nombres} onChange={update('nombres')} /></Field>
-            <Field label="Apellidos" name="apellidos" error={error?.errors}><input required maxLength="80" className={`${campo} mt-1 w-full`} value={form.apellidos} onChange={update('apellidos')} /></Field>
-            <Field label="Fecha de nacimiento" name="fecha_nacimiento" error={error?.errors}><input required type="date" max={new Date().toISOString().slice(0, 10)} className={`${campo} mt-1 w-full`} value={form.fecha_nacimiento} onChange={update('fecha_nacimiento')} /></Field>
-            <Field label="Sexo" name="sexo" error={error?.errors}><select required className={`${campo} mt-1 w-full`} value={form.sexo} onChange={update('sexo')}><option value="F">Femenino</option><option value="M">Masculino</option></select></Field>
+            <Field label="DNI" name="dni" error={error?.errors} required><input required inputMode="numeric" maxLength="8" pattern="[0-9]{8}" placeholder="8 dígitos" className={`${campo} mt-1 w-full`} value={form.dni} onChange={update('dni')} /></Field>
+            <Field label="Nombres" name="nombres" error={error?.errors} required><input required maxLength="80" placeholder="Nombres del alumno" className={`${campo} mt-1 w-full`} value={form.nombres} onChange={update('nombres')} /></Field>
+            <Field label="Apellidos" name="apellidos" error={error?.errors} required><input required maxLength="80" placeholder="Apellidos del alumno" className={`${campo} mt-1 w-full`} value={form.apellidos} onChange={update('apellidos')} /></Field>
+            <Field label="Fecha de nacimiento" name="fecha_nacimiento" error={error?.errors} required><input required type="date" max={new Date().toISOString().slice(0, 10)} className={`${campo} mt-1 w-full`} value={form.fecha_nacimiento} onChange={update('fecha_nacimiento')} /></Field>
+            <Field label="Sexo" name="sexo" error={error?.errors} required><select required className={`${campo} mt-1 w-full`} value={form.sexo} onChange={update('sexo')}><option value="F">Femenino</option><option value="M">Masculino</option></select></Field>
             <Field label="Teléfono" name="telefono" error={error?.errors}><input maxLength="15" className={`${campo} mt-1 w-full`} value={form.telefono} onChange={update('telefono')} /></Field>
             <Field label="Dirección" name="direccion" error={error?.errors}><input maxLength="200" className={`${campo} mt-1 w-full`} value={form.direccion} onChange={update('direccion')} /></Field>
-            {editar && <Field label="Estado" name="estado" error={error?.errors}><select className={`${campo} mt-1 w-full`} value={form.estado} onChange={update('estado')}>{['activo', 'retirado', 'egresado', 'inactivo'].map((status) => <option key={status} value={status}>{status}</option>)}</select></Field>}
+            {editar && <Field label="Estado" name="estado" error={error?.errors}><select className={`${campo} mt-1 w-full`} value={form.estado} onChange={update('estado')}>{['activo', 'retirado', 'egresado', 'inactivo'].map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}</select></Field>}
           </div>
         </Card>
         {!editar && (
@@ -86,12 +86,12 @@ export default function AlumnoFormulario() {
             <h2 className="mb-1 text-lg font-bold">Apoderado principal</h2>
             <p className="mb-4 text-sm text-muted">Será vinculado como responsable de pago. Si su DNI ya está registrado, se usará la ficha existente.</p>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="DNI" name="apo_dni" error={error?.errors}><input required inputMode="numeric" maxLength="8" pattern="[0-9]{8}" className={`${campo} mt-1 w-full`} value={form.apo_dni} onChange={update('apo_dni')} /></Field>
-              <Field label="Nombres" name="apo_nombres" error={error?.errors}><input required maxLength="80" className={`${campo} mt-1 w-full`} value={form.apo_nombres} onChange={update('apo_nombres')} /></Field>
-              <Field label="Apellidos" name="apo_apellidos" error={error?.errors}><input required maxLength="80" className={`${campo} mt-1 w-full`} value={form.apo_apellidos} onChange={update('apo_apellidos')} /></Field>
-              <Field label="Teléfono" name="apo_telefono" error={error?.errors}><input required maxLength="15" className={`${campo} mt-1 w-full`} value={form.apo_telefono} onChange={update('apo_telefono')} /></Field>
+              <Field label="DNI" name="apo_dni" error={error?.errors} required><input required inputMode="numeric" maxLength="8" pattern="[0-9]{8}" placeholder="8 dígitos" className={`${campo} mt-1 w-full`} value={form.apo_dni} onChange={update('apo_dni')} /></Field>
+              <Field label="Nombres" name="apo_nombres" error={error?.errors} required><input required maxLength="80" placeholder="Nombres del apoderado" className={`${campo} mt-1 w-full`} value={form.apo_nombres} onChange={update('apo_nombres')} /></Field>
+              <Field label="Apellidos" name="apo_apellidos" error={error?.errors} required><input required maxLength="80" placeholder="Apellidos del apoderado" className={`${campo} mt-1 w-full`} value={form.apo_apellidos} onChange={update('apo_apellidos')} /></Field>
+              <Field label="Teléfono" name="apo_telefono" error={error?.errors} required><input required maxLength="15" placeholder="Teléfono de contacto" className={`${campo} mt-1 w-full`} value={form.apo_telefono} onChange={update('apo_telefono')} /></Field>
               <Field label="Correo" name="apo_email" error={error?.errors}><input type="email" maxLength="150" className={`${campo} mt-1 w-full`} value={form.apo_email} onChange={update('apo_email')} /></Field>
-              <Field label="Parentesco" name="apo_parentesco" error={error?.errors}><select className={`${campo} mt-1 w-full`} value={form.apo_parentesco} onChange={update('apo_parentesco')}>{parentescos.map((relation) => <option key={relation}>{relation}</option>)}</select></Field>
+              <Field label="Parentesco" name="apo_parentesco" error={error?.errors} required><select required className={`${campo} mt-1 w-full`} value={form.apo_parentesco} onChange={update('apo_parentesco')}>{parentescos.map((relation) => <option key={relation}>{relation}</option>)}</select></Field>
             </div>
           </Card>
         )}

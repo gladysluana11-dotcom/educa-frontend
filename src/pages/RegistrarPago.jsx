@@ -8,7 +8,7 @@ export default function RegistrarPago() {
   const nav = useNavigate()
   const [sp] = useSearchParams()
   const { data: cat } = useApi('/catalogos')
-  const [alumnoId, setAlumnoId] = useState(sp.get('alumno'))
+  const [alumnoId, setAlumnoId] = useState(sp.get('alumno_id') || sp.get('alumno'))
   const [cuenta, setCuenta] = useState(null)
   const [montos, setMontos] = useState({})
   const [f, setF] = useState({ fecha: new Date().toISOString().slice(0, 10), medio: 'efectivo', numero_operacion: '', observacion: '' })
@@ -23,6 +23,7 @@ export default function RegistrarPago() {
   const cuotas = (cuenta?.matriculas || []).flatMap((m) => m.cuotas.map((c) => ({ ...c, anio: m.anio })))
     .filter((c) => c.saldo > 0 && !['pagada', 'anulada'].includes(c.estado))
   const total = Object.values(montos).reduce((s, v) => s + (parseFloat(v) || 0), 0)
+  const errorCampo = (key) => error?.errors?.[key]?.[0]
 
   const enviar = async (e) => {
     e.preventDefault(); setEnviando(true); setError(null)
@@ -36,7 +37,7 @@ export default function RegistrarPago() {
       <h1 className="text-xl font-bold">Registrar pago</h1>
       <Card>
         <form onSubmit={enviar} className="space-y-5">
-          <Campo etiqueta="Estudiante">
+          <Campo etiqueta="Estudiante" requerido error={errorCampo('alumno_id')}>
             {cuenta ? (
               <div className="flex items-center justify-between rounded-lg bg-blue-50 px-3 py-2 text-sm">
                 <span className="font-semibold">{cuenta.alumno.nombre} · {cuenta.alumno.dni}</span>
@@ -56,10 +57,13 @@ export default function RegistrarPago() {
                       <tr key={c.id} className="border-t border-slate-100">
                         <td className="py-2 font-semibold">{c.descripcion}</td><td>{c.fecha_vencimiento}</td><td><Badge estado={c.estado} /></td>
                         <td className="text-right tabular-nums">{soles(c.saldo)}</td>
-                        <td className="flex items-center justify-end gap-2 py-1.5">
+                        <td className="py-1.5">
+                          <div className="flex items-center justify-end gap-2">
                           <input type="number" min="0" max={c.saldo} step="0.01" aria-label={`Monto para ${c.descripcion}`} className={`${campo} w-28 text-right`}
                             value={montos[c.id] ?? ''} onChange={(e) => setMontos({ ...montos, [c.id]: e.target.value })} />
                           <button type="button" className="text-xs text-brand" onClick={() => setMontos({ ...montos, [c.id]: c.saldo })}>Todo</button>
+                          </div>
+                          {(errorCampo(`aplicaciones.${c.id}`) || errorCampo('aplicaciones')) && <p className="mt-1 text-right text-xs text-[#c62828]">{errorCampo(`aplicaciones.${c.id}`) || errorCampo('aplicaciones')}</p>}
                         </td>
                       </tr>))}
                     </tbody></table></div>
@@ -67,22 +71,23 @@ export default function RegistrarPago() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Campo etiqueta="Fecha"><input required type="date" max={new Date().toISOString().slice(0, 10)} className={`${campo} w-full`} value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></Campo>
-                <Campo etiqueta="Medio de pago">
-                  <select className={`${campo} w-full capitalize`} value={f.medio} onChange={(e) => setF({ ...f, medio: e.target.value })}>
-                    {(cat?.medios_pago || ['efectivo']).map((m) => <option key={m} value={m}>{m}</option>)}
+                <Campo etiqueta="Fecha" requerido error={errorCampo('fecha')}><input required type="date" max={new Date().toISOString().slice(0, 10)} className={`${campo} w-full`} value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></Campo>
+                <Campo etiqueta="Medio de pago" requerido error={errorCampo('medio')}>
+                  <select required className={`${campo} w-full`} value={f.medio} onChange={(e) => setF({ ...f, medio: e.target.value })}>
+                    {(cat?.medios_pago || ['efectivo']).map((m) => <option key={m} value={m}>{m[0].toUpperCase() + m.slice(1)}</option>)}
                   </select>
                 </Campo>
                 {f.medio !== 'efectivo' && (
-                  <Campo etiqueta="N.º de operación"><input required maxLength={50} className={`${campo} w-full`} value={f.numero_operacion} onChange={(e) => setF({ ...f, numero_operacion: e.target.value })} /></Campo>
+                  <Campo etiqueta="N.º de operación (obligatorio si no es efectivo)" requerido error={errorCampo('numero_operacion')}><input required maxLength={50} placeholder="Número de operación" className={`${campo} w-full`} value={f.numero_operacion} onChange={(e) => setF({ ...f, numero_operacion: e.target.value })} /></Campo>
                 )}
-                <Campo etiqueta="Observación"><input maxLength={255} className={`${campo} w-full`} value={f.observacion} onChange={(e) => setF({ ...f, observacion: e.target.value })} /></Campo>
+                <Campo etiqueta="Observación" error={errorCampo('observacion')}><input maxLength={255} className={`${campo} w-full`} value={f.observacion} onChange={(e) => setF({ ...f, observacion: e.target.value })} /></Campo>
               </div>
 
               <div className="flex items-center justify-between rounded-xl bg-hero px-4 py-3">
                 <span className="text-sm font-semibold">Total a cobrar</span>
                 <span className="text-xl font-extrabold tabular-nums">{soles(total)}</span>
               </div>
+              <p className="text-xs text-muted">RN-09: el monto aplicado no puede superar el saldo de cada cuota. RN-12: el número de recibo es correlativo y único.</p>
             </>
           )}
           <ErrorMsg error={error} />

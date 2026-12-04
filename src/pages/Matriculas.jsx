@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Plus, Search } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
-import { Badge, Card, Cargando, ErrorMsg, Paginacion, Tabla, campo, useApi } from '../components/ui.jsx'
+import { Badge, Card, Cargando, ErrorMsg, Paginacion, Tabla, campo, useApi, useDebouncedValue } from '../components/ui.jsx'
 
 export default function Matriculas() {
   const { puede } = useAuth()
   const [q, setQ] = useState('')
+  const qDebounced = useDebouncedValue(q)
   const [filtros, setFiltros] = useState({ estado: '', anio_escolar_id: '', seccion_id: '' })
   const [pagina, setPagina] = useState(1)
   const { data: catalogos } = useApi('/catalogos', { anio_escolar_id: filtros.anio_escolar_id })
-  const { data, meta, error, cargando } = useApi('/matriculas', { q, ...filtros, page: pagina })
+  const { data, meta, error, cargando } = useApi('/matriculas', { q: qDebounced, ...filtros, page: pagina })
   const setFiltro = (key) => (event) => {
     setFiltros((current) => ({ ...current, [key]: event.target.value, ...(key === 'anio_escolar_id' ? { seccion_id: '' } : {}) }))
     setPagina(1)
@@ -36,6 +37,7 @@ export default function Matriculas() {
             <span className="sr-only">Buscar por apellidos o DNI</span><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className={`${campo} w-64 pl-9`} placeholder="Buscar por apellidos o DNI" value={q} onChange={(event) => { setQ(event.target.value); setPagina(1) }} />
           </label>
+          {(q !== qDebounced || (cargando && qDebounced)) && <span role="status" className="self-center text-xs text-muted">Buscando…</span>}
           <label><span className="sr-only">Filtrar por estado</span><select className={campo} value={filtros.estado} onChange={setFiltro('estado')}><option value="">Todos los estados</option><option value="pre_matricula">Prematrícula</option><option value="confirmada">Confirmada</option><option value="retirada">Retirada</option><option value="anulada">Anulada</option></select></label>
           <label><span className="sr-only">Filtrar por año escolar</span><select className={campo} value={filtros.anio_escolar_id} onChange={setFiltro('anio_escolar_id')}><option value="">Año activo</option>{catalogos?.anios?.map((year) => <option key={year.id} value={year.id}>{year.anio} · {year.estado}</option>)}</select></label>
           <label><span className="sr-only">Filtrar por sección</span><select className={campo} value={filtros.seccion_id} onChange={setFiltro('seccion_id')}><option value="">Todas las secciones</option>{catalogos?.secciones?.map((section) => <option key={section.id} value={section.id}>{section.nombre}</option>)}</select></label>

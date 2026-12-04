@@ -2,15 +2,25 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api, soles } from '../lib/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
-import { Badge, Card, Cargando, ErrorMsg, Tabla, campo, useApi } from '../components/ui.jsx'
+import { Badge, Card, Cargando, ErrorMsg, Tabla, campo, useApi, useDebouncedValue } from '../components/ui.jsx'
 
 function Deudas() {
+  const [q, setQ] = useState('')
+  const qDebounced = useDebouncedValue(q)
   const { data, error, cargando } = useApi('/deudas')
   if (cargando) return <Cargando />
+  if (error) return <ErrorMsg error={error} />
+  const consulta = qDebounced.trim().toLocaleLowerCase('es-PE')
+  const deudores = (data?.deudores || []).filter((deudor) => [
+    deudor.alumno.nombre, deudor.alumno.codigo, deudor.seccion, deudor.apoderado, deudor.telefono,
+  ].some((valor) => String(valor || '').toLocaleLowerCase('es-PE').includes(consulta)))
   return (
     <>
-      <ErrorMsg error={error} />
-      <Tabla vacio="No hay alumnos con deuda vencida." filas={data?.deudores || []} columnas={[
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <label><span className="sr-only">Buscar deuda por estudiante, código, sección o apoderado</span><input className={`${campo} w-64`} placeholder="Buscar alumno, código o apoderado" value={q} onChange={(event) => setQ(event.target.value)} /></label>
+        {(q !== qDebounced || (cargando && qDebounced)) && <span role="status" className="text-xs text-muted">Buscando…</span>}
+      </div>
+      <Tabla vacio="No hay alumnos con deuda vencida." filas={deudores} columnas={[
         { titulo: 'Estudiante', render: (d) => <span className="font-semibold">{d.alumno.nombre}</span> },
         { titulo: 'Sección', render: (d) => d.seccion },
         { titulo: 'Apoderado', render: (d) => d.apoderado ? `${d.apoderado} · ${d.telefono ?? ''}` : '—' },

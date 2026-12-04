@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pencil, Plus } from 'lucide-react'
 import { api } from '../lib/api.js'
-import { Badge, Card, Cargando, ErrorMsg, Paginacion, Tabla, campo, useApi } from '../components/ui.jsx'
+import { Badge, Card, Cargando, ErrorMsg, Paginacion, Tabla, campo, useApi, useDebouncedValue } from '../components/ui.jsx'
 import { BtnPrimario, BtnSec, Campo, Modal } from '../components/forms.jsx'
 
 const usuarioNuevo = () => ({
@@ -15,6 +15,7 @@ function UsuarioModal({ usuario, roles, onClose, onSaved }) {
   } : usuarioNuevo())
   const [error, setError] = useState(null)
   const [guardando, setGuardando] = useState(false)
+  const errorCampo = (key) => error?.errors?.[key]?.[0]
   const cambiar = (e) => setForm((actual) => ({ ...actual, [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
 
   const guardar = async (e) => {
@@ -45,38 +46,41 @@ function UsuarioModal({ usuario, roles, onClose, onSaved }) {
   return (
     <Modal titulo={usuario ? 'Editar usuario' : 'Nuevo usuario'} onClose={onClose}>
       <form onSubmit={guardar} className="space-y-3">
-        <Campo etiqueta="Nombre completo">
+        <Campo etiqueta="Nombre completo" requerido error={errorCampo('name')}>
           <input required maxLength={150} name="name" className={`${campo} w-full`} value={form.name} onChange={cambiar} />
         </Campo>
-        <Campo etiqueta="Correo electrónico">
+        <Campo etiqueta="Correo electrónico (usuario)" requerido error={errorCampo('email')}>
           <input required type="email" maxLength={150} name="email" className={`${campo} w-full`} value={form.email} onChange={cambiar} />
         </Campo>
         <div className="grid grid-cols-2 gap-3">
-          <Campo etiqueta="Rol">
+          <Campo etiqueta="Rol" requerido error={errorCampo('rol_id')}>
             <select required name="rol_id" className={`${campo} w-full`} value={form.rol_id} onChange={cambiar}>
               <option value="">Seleccionar</option>
               {roles.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre}</option>)}
             </select>
           </Campo>
-          <Campo etiqueta="Estado">
+          <Campo etiqueta="Estado" error={errorCampo('estado')}>
             <select name="estado" className={`${campo} w-full`} value={form.estado} onChange={cambiar}>
               <option value="activo">Activo</option><option value="inactivo">Inactivo</option>
             </select>
           </Campo>
         </div>
-        <Campo etiqueta={`Contraseña${usuario ? ' (dejar vacía para conservar)' : ''}`}>
+        <Campo etiqueta={`Contraseña${usuario ? ' (dejar en blanco para no cambiar)' : ''}`} requerido={!usuario} error={errorCampo('password')}>
           <input required={!usuario} type="password" autoComplete="new-password" name="password" className={`${campo} w-full`} value={form.password} onChange={cambiar} />
         </Campo>
-        <Campo etiqueta="Confirmar contraseña">
+        <Campo etiqueta="Confirmar contraseña" requerido={!usuario || Boolean(form.password)} error={errorCampo('password_confirmation')}>
           <input required={!usuario || Boolean(form.password)} type="password" autoComplete="new-password" name="password_confirmation" className={`${campo} w-full`} value={form.password_confirmation} onChange={cambiar} />
         </Campo>
         {usuario?.bloqueado && (
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" name="desbloquear" checked={form.desbloquear} onChange={cambiar} />
-            Desbloquear cuenta
-          </label>
+          <div>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input type="checkbox" name="desbloquear" checked={form.desbloquear} onChange={cambiar} />
+              Desbloquear cuenta (bloqueada hasta {usuario.bloqueado_hasta ? new Date(usuario.bloqueado_hasta).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''})
+            </label>
+            {errorCampo('desbloquear') && <p role="alert" className="mt-1 text-xs text-[#c62828]">{errorCampo('desbloquear')}</p>}
+          </div>
         )}
-        <p className="text-xs text-muted">Las cuentas de docentes y apoderados se crean desde sus módulos.</p>
+        <p className="text-xs text-muted">Las cuentas de docentes y apoderados se crean desde los módulos Docentes y Alumnos.</p>
         <ErrorMsg error={error} />
         <div className="flex gap-2">
           <BtnPrimario disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</BtnPrimario>
@@ -89,11 +93,12 @@ function UsuarioModal({ usuario, roles, onClose, onSaved }) {
 
 function UsuariosListado({ onSaved }) {
   const [q, setQ] = useState('')
+  const qDebounced = useDebouncedValue(q)
   const [rolId, setRolId] = useState('')
   const [pagina, setPagina] = useState(1)
   const [usuario, setUsuario] = useState(undefined)
   const { data: rolesData, error: rolesError } = useApi('/roles')
-  const { data, meta, error, cargando } = useApi('/usuarios', { q, rol_id: rolId, page: pagina })
+  const { data, meta, error, cargando } = useApi('/usuarios', { q: qDebounced, rol_id: rolId, page: pagina })
   const roles = rolesData?.roles || []
 
   const columnas = [
@@ -114,6 +119,7 @@ function UsuariosListado({ onSaved }) {
       <Card>
         <div className="mb-4 flex flex-wrap gap-3">
           <label><span className="sr-only">Buscar usuario por nombre o correo</span><input className={`${campo} w-64`} placeholder="Nombre o correo" value={q} onChange={(e) => { setQ(e.target.value); setPagina(1) }} /></label>
+          {(q !== qDebounced || (cargando && qDebounced)) && <span role="status" className="self-center text-xs text-muted">Buscando…</span>}
           <label><span className="sr-only">Filtrar por rol</span><select className={campo} value={rolId} onChange={(e) => { setRolId(e.target.value); setPagina(1) }}><option value="">Todos los roles</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}</select></label>
         </div>
         <ErrorMsg error={rolesError || error} />

@@ -18,8 +18,12 @@ export function Modal({ titulo, onClose, children }) {
   )
 }
 
-export const Campo = ({ etiqueta, children }) => (
-  <label className="block text-sm font-semibold">{etiqueta}<div className="mt-1 font-normal">{children}</div></label>
+export const Campo = ({ etiqueta, children, error, ayuda, requerido = false }) => (
+  <div>
+    <label className="block text-xs font-semibold text-[#607080]">{etiqueta}{requerido && <span aria-hidden="true"> *</span>}<div className="mt-1 font-normal">{children}</div></label>
+    {ayuda && <p className="mt-1 text-xs text-muted">{ayuda}</p>}
+    {error && <p role="alert" className="mt-1 text-xs font-medium text-[#c62828]">{error}</p>}
+  </div>
 )
 
 export const BtnPrimario = ({ className = '', ...p }) => (
@@ -33,14 +37,31 @@ export const BtnSec = ({ className = '', ...p }) => (
 export function AlumnoPicker({ onSelect }) {
   const [q, setQ] = useState('')
   const [res, setRes] = useState([])
+  const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState(null)
   useEffect(() => {
-    if (q.trim().length < 2) { setRes([]); return }
-    const t = setTimeout(() => api.get('/alumnos', { q }).then((r) => setRes(r.data)).catch(() => setRes([])), 300)
-    return () => clearTimeout(t)
+    let active = true
+    setCargando(false)
+    if (q.trim().length < 2) { setRes([]); setError(null); setCargando(false); return undefined }
+    const timer = setTimeout(async () => {
+      setCargando(true)
+      setError(null)
+      try {
+        const response = await api.get('/alumnos', { q: q.trim() })
+        if (active) setRes(response.data)
+      } catch (requestError) {
+        if (active) { setRes([]); setError(requestError) }
+      } finally {
+        if (active) setCargando(false)
+      }
+    }, 300)
+    return () => { active = false; clearTimeout(timer) }
   }, [q])
   return (
     <div>
       <input className={`${campo} w-full`} placeholder="Buscar estudiante por apellido o DNI" value={q} onChange={(e) => setQ(e.target.value)} />
+      {cargando && <p role="status" className="mt-1 text-xs text-muted">Buscando estudiantes…</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-[#c62828]">{error.message}</p>}
       {res.length > 0 && (
         <ul className="mt-2 divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
           {res.map((a) => (
@@ -52,6 +73,7 @@ export function AlumnoPicker({ onSelect }) {
           ))}
         </ul>
       )}
+      {!cargando && !error && q.trim().length >= 2 && !res.length && <p className="mt-1 text-xs text-muted">Sin resultados.</p>}
     </div>
   )
 }

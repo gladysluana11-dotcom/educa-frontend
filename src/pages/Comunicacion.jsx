@@ -10,6 +10,7 @@ function ComunicadoModal({ item, onClose, onSaved }) {
   const [form, setForm] = useState(item ? { ...item } : comunicadoVacio())
   const [error, setError] = useState(null)
   const [guardando, setGuardando] = useState(false)
+  const errorCampo = (key) => error?.errors?.[key]?.[0]
   const cambiar = (e) => setForm((actual) => ({ ...actual, [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
   const submit = async (e) => {
     e.preventDefault()
@@ -28,12 +29,12 @@ function ComunicadoModal({ item, onClose, onSaved }) {
   return (
     <Modal titulo={item ? 'Editar comunicado' : 'Nuevo comunicado'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
-        <Campo etiqueta="Título"><input required maxLength={150} name="titulo" className={`${campo} w-full`} value={form.titulo} onChange={cambiar} /></Campo>
-        <Campo etiqueta="Contenido"><textarea required maxLength={10000} name="contenido" rows={8} className={`${campo} w-full`} value={form.contenido} onChange={cambiar} /></Campo>
-        <Campo etiqueta="Dirigido a">
+        <Campo etiqueta="Título" requerido error={errorCampo('titulo')}><input required maxLength={150} name="titulo" placeholder="Título del comunicado" className={`${campo} w-full`} value={form.titulo} onChange={cambiar} /></Campo>
+        <Campo etiqueta="Contenido" requerido error={errorCampo('contenido')}><textarea required maxLength={10000} name="contenido" rows={8} placeholder="Contenido del comunicado" className={`${campo} w-full`} value={form.contenido} onChange={cambiar} /></Campo>
+        <Campo etiqueta="Dirigido a" error={errorCampo('dirigido_a')}>
           <select name="dirigido_a" className={`${campo} w-full`} value={form.dirigido_a} onChange={cambiar}>
             <option value="todos">Todos (web, app y sistema)</option><option value="publico">Público (página web)</option>
-            <option value="apoderados">Apoderados</option><option value="docentes">Docentes</option>
+            <option value="apoderados">Apoderados (app)</option><option value="docentes">Docentes (app y sistema)</option>
           </select>
         </Campo>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="publicado" checked={Boolean(form.publicado)} onChange={cambiar} /> Publicar</label>

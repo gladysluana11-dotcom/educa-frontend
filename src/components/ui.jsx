@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { api } from '../lib/api.js'
 
 export const Card = ({ className = '', children }) => (
@@ -6,13 +6,17 @@ export const Card = ({ className = '', children }) => (
 )
 
 const TONOS = {
-  ok: 'bg-green-50 text-green-700', warn: 'bg-amber-50 text-amber-700', bad: 'bg-red-50 text-red-700',
-  info: 'bg-blue-50 text-blue-700', gris: 'bg-slate-100 text-slate-600',
+  ok: 'bg-[#e3f4e4] text-[#2e7d32]', warn: 'bg-[#fff3e0] text-[#b26a00]', bad: 'bg-[#fdecea] text-[#c62828]',
+  info: 'bg-[#e3f0fd] text-[#1565c0]', gris: 'bg-[#e3e8ef] text-[#3b4a5a]',
 }
 const ESTADOS = {
   confirmada: 'ok', pagada: 'ok', registrado: 'ok', activo: 'ok', presente: 'ok',
-  pendiente: 'warn', parcial: 'warn', pre_matricula: 'warn',
-  vencida: 'bad', anulado: 'bad', anulada: 'bad', retirada: 'gris', inactivo: 'gris',
+  puntual: 'ok', culminada: 'ok', aceptada: 'ok',
+  pendiente: 'warn', parcial: 'warn', pre_matricula: 'warn', tarde: 'warn', tardanza: 'warn',
+  en_proceso: 'warn', nueva: 'warn', planificado: 'warn',
+  vencida: 'bad', anulado: 'bad', anulada: 'bad', falta: 'bad', retirado: 'bad',
+  rechazada: 'bad', cerrado: 'bad', retirada: 'bad', inactivo: 'gris',
+  justificada: 'info', contactada: 'info', egresado: 'info',
 }
 export const Badge = ({ estado, tono }) => (
   <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONOS[tono || ESTADOS[estado] || 'info']}`}>
@@ -28,19 +32,36 @@ export const ErrorMsg = ({ error }) => error && (
 /** Carga un endpoint y expone {data, meta, error, cargando, recargar}. */
 export function useApi(path, params) {
   const [estado, setEstado] = useState({ data: null, meta: null, error: null, cargando: true })
+  const solicitud = useRef(0)
   const clave = JSON.stringify(params || {})
   const cargar = useCallback(() => {
+    const idSolicitud = ++solicitud.current
     setEstado((s) => ({ ...s, cargando: true, error: null }))
-    api.get(path, params).then((r) => setEstado({ data: r.data, meta: r.meta, error: null, cargando: false }))
-      .catch((error) => setEstado({ data: null, meta: null, error, cargando: false }))
+    api.get(path, params).then((r) => {
+      if (idSolicitud === solicitud.current) setEstado({ data: r.data, meta: r.meta, error: null, cargando: false })
+    }).catch((error) => {
+      if (idSolicitud === solicitud.current) setEstado({ data: null, meta: null, error, cargando: false })
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, clave])
   useEffect(() => {
     cargar()
     window.addEventListener('sge:catalogos:actualizar', cargar)
-    return () => window.removeEventListener('sge:catalogos:actualizar', cargar)
+    return () => {
+      solicitud.current += 1
+      window.removeEventListener('sge:catalogos:actualizar', cargar)
+    }
   }, [cargar])
   return { ...estado, recargar: cargar }
+}
+
+export function useDebouncedValue(value, delay = 300) {
+  const [debouncedValue, setDebouncedValue] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedValue(value), delay)
+    return () => clearTimeout(timer)
+  }, [value, delay])
+  return debouncedValue
 }
 
 export function Tabla({ columnas, filas, vacio = 'Sin resultados.' }) {
@@ -48,13 +69,13 @@ export function Tabla({ columnas, filas, vacio = 'Sin resultados.' }) {
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="border-b border-slate-200 text-muted">
-            {columnas.map((c) => <th key={c.titulo} className={`px-3 py-2.5 font-semibold ${c.derecha ? 'text-right' : ''}`}>{c.titulo}</th>)}
+          <tr className="border-b border-[#dde3ea] bg-[#eef2f7] text-navy-900">
+            {columnas.map((c) => <th key={c.titulo} className={`px-3 py-2.5 text-xs font-semibold uppercase ${c.derecha ? 'text-right' : ''}`}>{c.titulo}</th>)}
           </tr>
         </thead>
         <tbody>
           {filas.map((f, i) => (
-            <tr key={f.id ?? i} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+            <tr key={f.id ?? i} className="border-b border-[#dde3ea] last:border-0 hover:bg-[#fafbfd]">
               {columnas.map((c) => <td key={c.titulo} className={`px-3 py-2.5 ${c.derecha ? 'text-right tabular-nums' : ''}`}>{c.render(f)}</td>)}
             </tr>
           ))}
@@ -80,9 +101,10 @@ export const campo = 'rounded-md border border-[#c5ced8] bg-white px-3 py-2 text
 /** Página de listado genérica: título, filtros opcionales, tabla paginada. */
 export function ListaPagina({ titulo, ruta, columnas, filtros, acciones, buscar = true }) {
   const [q, setQ] = useState('')
+  const qDebounced = useDebouncedValue(q)
   const [extra, setExtra] = useState({})
   const [pagina, setPagina] = useState(1)
-  const { data, meta, error, cargando, recargar } = useApi(ruta, { q, page: pagina, ...extra })
+  const { data, meta, error, cargando, recargar } = useApi(ruta, { q: qDebounced, page: pagina, ...extra })
 
   return (
     <div className="space-y-4">
@@ -92,7 +114,11 @@ export function ListaPagina({ titulo, ruta, columnas, filtros, acciones, buscar 
       </div>
       <Card>
         <div className="mb-4 flex flex-wrap gap-3">
-          {buscar && <input className={`${campo} w-64`} placeholder="Buscar por apellido o DNI" value={q} onChange={(e) => { setQ(e.target.value); setPagina(1) }} />}
+          {buscar && <label>
+            <span className="sr-only">Buscar por apellido o DNI</span>
+            <input className={`${campo} w-64`} placeholder="Buscar por apellido o DNI" value={q} onChange={(e) => { setQ(e.target.value); setPagina(1) }} />
+          </label>}
+          {buscar && (q !== qDebounced || (cargando && qDebounced)) && <span role="status" className="self-center text-xs text-muted">Buscando…</span>}
           {filtros?.({ extra, set: (v) => { setExtra({ ...extra, ...v }); setPagina(1) } })}
         </div>
         <ErrorMsg error={error} />

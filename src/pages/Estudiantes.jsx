@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Search } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
-import { Badge, Card, Cargando, ErrorMsg, Paginacion, Tabla, campo, useApi } from '../components/ui.jsx'
+import { Badge, Card, Cargando, ErrorMsg, Paginacion, Tabla, campo, useApi, useDebouncedValue } from '../components/ui.jsx'
 
 export default function Estudiantes() {
   const { puede } = useAuth()
   const [q, setQ] = useState('')
+  const qDebounced = useDebouncedValue(q)
   const [estado, setEstado] = useState('')
   const [seccionId, setSeccionId] = useState('')
   const [pagina, setPagina] = useState(1)
-  const params = { q, estado, seccion_id: seccionId, page: pagina }
+  const params = { q: qDebounced, estado, seccion_id: seccionId, page: pagina }
   const { data, meta, error, cargando } = useApi('/alumnos', params)
   const { data: catalogos } = useApi('/catalogos')
 
@@ -46,6 +47,7 @@ export default function Estudiantes() {
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className={`${campo} w-64 pl-9`} placeholder="Apellidos, nombres, DNI o código" value={q} onChange={cambiar(setQ)} />
           </label>
+          {(q !== qDebounced || (cargando && qDebounced)) && <span role="status" className="self-center text-xs text-muted">Buscando…</span>}
           <label>
             <span className="sr-only">Filtrar por estado del alumno</span>
             <select className={campo} value={estado} onChange={cambiar(setEstado)}>
