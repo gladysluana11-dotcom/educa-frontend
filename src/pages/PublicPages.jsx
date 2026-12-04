@@ -1,6 +1,6 @@
 import { cloneElement, useEffect, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, CheckCircle2, GraduationCap, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, Send } from 'lucide-react'
 import { api } from '../lib/api.js'
 
 const cardClass = 'rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm'
@@ -67,68 +67,48 @@ export function Inicio() {
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden bg-hero">
-        <div className="absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-white/40 blur-2xl" aria-hidden="true" />
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:py-24 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/70 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-navy-800">
-              <SchoolMark /> Educación con propósito
-            </p>
-            <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-navy-900 sm:text-5xl lg:text-6xl">
-              {colegio?.nombre || 'Colegio Salesian Innova'}
-            </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-700">{colegio?.lema || 'Formación integral con valores y tecnología.'}</p>
-            <Link to="/admision" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-activo px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-900/15 hover:brightness-95">
-              Solicitar admisión {anioAdmision}<ArrowRight size={17} />
+      <section className="relative isolate flex min-h-[60vh] items-center justify-center overflow-hidden bg-[#43546a] px-5 py-16 text-center text-white">
+        <img src="/img/campus.webp" width="1920" height="1080" alt="" aria-hidden="true"
+          loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-[#26384f]/65" aria-hidden="true" />
+        <div className="max-w-4xl">
+          <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">{colegio?.nombre || 'Colegio Salesian Innova'}</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/95">{colegio?.lema || 'Formación integral con valores y tecnología.'}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link to="/admision" className="inline-flex items-center gap-2 rounded-md bg-[#e9a23b] px-5 py-3 text-sm font-bold text-[#1f2933] hover:bg-[#f0b354]">
+              Admisión {anioAdmision}<ArrowRight size={17} />
             </Link>
-          </div>
-          <div className="hidden justify-center lg:flex" aria-hidden="true">
-            <div className="relative grid size-72 place-items-center rounded-[3rem] bg-gradient-to-br from-navy-900 via-blue-700 to-brand shadow-2xl shadow-blue-900/25">
-              <div className="absolute inset-5 rounded-[2.4rem] border border-white/25" />
-              <div className="grid size-32 place-items-center rounded-[2rem] bg-white/15 text-white backdrop-blur-sm"><GraduationCap size={76} strokeWidth={1.4} /></div>
-              <span className="absolute -bottom-5 -left-7 rounded-2xl border border-white/70 bg-white px-5 py-3 text-sm font-bold text-navy-900 shadow-xl">Aprender · Crecer · Servir</span>
-            </div>
+            <Link to="/login" className="inline-flex items-center gap-2 rounded-md border border-white px-5 py-3 text-sm font-bold text-white hover:bg-white/10">
+              Intranet
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-14 sm:py-16">
-        <PageHeading level={2} eyebrow="Nuestra propuesta" title="Aprendizaje para cada etapa">
-          Formación integral con valores y tecnología para cada nivel educativo.
-        </PageHeading>
+      <section className="mx-auto max-w-7xl px-5 py-10">
         {niveles.loading ? <Loading /> : niveles.error ? <LoadError error={niveles.error} /> : (
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {niveles.data?.map((nivel) => (
               <article key={nivel.id} className={cardClass}>
-                <div className="mb-4 grid size-11 place-items-center rounded-xl bg-blue-50 text-brand"><BookOpen size={21} /></div>
-                <h2 className="text-xl font-bold text-navy-900">{nivel.nombre}</h2>
+                <h2 className="text-lg font-bold text-navy-900">{nivel.nombre}</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">Formación integral con valores y tecnología para el nivel {nivel.nombre.toLowerCase()}.</p>
-                <Link to="/niveles" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand">Conoce nuestros niveles <ArrowRight size={16} /></Link>
+                <Link to="/niveles" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand">Ver más <ArrowRight size={16} /></Link>
               </article>
             ))}
           </div>
         )}
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:py-16">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <PageHeading level={2} eyebrow="Mantente informado" title="Últimos comunicados" />
-            <Link to="/comunicados" className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-brand">Ver todos <ArrowRight size={16} /></Link>
+      <section className="mx-auto max-w-7xl px-5 pb-10">
+        <h2 className="mb-4 text-xl font-bold text-navy-900">Últimos comunicados</h2>
+        {comunicados.loading ? <Loading /> : comunicados.error ? <LoadError error={comunicados.error} /> : comunicados.data?.length ? (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {comunicados.data.slice(0, 3).map((comunicado) => <ComunicadoCard key={comunicado.id} comunicado={comunicado} />)}
           </div>
-          {comunicados.loading ? <Loading /> : comunicados.error ? <LoadError error={comunicados.error} /> : comunicados.data?.length ? (
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {comunicados.data.slice(0, 3).map((comunicado) => <ComunicadoCard key={comunicado.id} comunicado={comunicado} />)}
-            </div>
-          ) : <p className="text-sm text-slate-500">No hay comunicados publicados.</p>}
-        </div>
+        ) : <p className="text-sm text-slate-500">No hay comunicados publicados.</p>}
       </section>
     </div>
   )
-}
-
-function SchoolMark() {
-  return <span className="grid size-5 place-items-center rounded-full bg-brand text-white"><GraduationCap size={13} /></span>
 }
 
 export function Nosotros() {
